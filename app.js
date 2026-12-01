@@ -20,24 +20,56 @@
     {
       id: "super", name: "Super Premium", tag: "Ad free + Liv Premium",
       features: [["devices", "Watch on 2 Devices"], ["adfree", "No Ads (Except Live)"], ["k4", "Upto 4K (UHD)"], ["dolby", "Dolby Atmos"], ["login", "Login on 5 Devices"]],
-      period: "Monthly", price: "$7.99", strike: "$8.99", pay: "₹499",
+      period: "Monthly",
     },
     {
       id: "liv", name: "LIV Premium", tag: "Best for Sports lovers",
       features: [["devices", "Watch on 2 Devices"], ["ad", "With Ads"], ["k4", "Upto 4K (UHD)"], ["dolby", "Dolby Atmos"], ["login", "Login on 5 Devices"]],
-      period: "Yearly", price: "₹1499", pay: "₹1499",
+      period: "Yearly",
     },
     {
       id: "crunchy", name: "Crunchyroll Fan", tag: "For access to Anime content",
       features: [["devices", "Watch on 1 Devices"], ["ad", "With Ads"], ["hd", "720p"], ["volume", "Stereo"], ["login", "Login on 5 devices"]],
-      period: "Monthly", price: "₹99", pay: "₹99",
+      period: "Monthly",
     },
     {
       id: "mobile", name: "Mobile Only", tag: "Stream On-the-Go",
       features: [["mobile", "Watch on 1 Device"], ["ad", "With Ads"], ["hd", "720p"], ["volume", "Stereo 2.1"], ["login", "Login on 1 Device"]],
-      period: "Monthly", price: "₹399", pay: "₹399",
+      period: "Monthly",
     },
   ];
+
+  /* ---------- Country / currency ----------
+     Picked on the main page (index.html) and passed as ?country=in|us|ca;
+     also remembered in localStorage so a version opened directly keeps it. */
+  const COUNTRIES = {
+    IN: { name: "India",  sym: "₹",  dec: 0 },
+    US: { name: "USA",    sym: "$",  dec: 2 },
+    CA: { name: "Canada", sym: "C$", dec: 2 },
+  };
+  // [price, struck-through original (optional)] per plan
+  const PRICES = {
+    IN: { super: [499, 599],    liv: [1499],  crunchy: [99],   mobile: [399] },
+    US: { super: [7.99, 8.99],  liv: [49.99], crunchy: [2.99], mobile: [4.99] },
+    CA: { super: [9.99, 11.99], liv: [64.99], crunchy: [3.99], mobile: [6.49] },
+  };
+  const COUNTRY = (() => {
+    const q = (new URLSearchParams(location.search).get("country") || "").toUpperCase();
+    let saved = null;
+    try { saved = localStorage.getItem("plan-country"); } catch (e) {}
+    const c = COUNTRIES[q] ? q : COUNTRIES[saved] ? saved : "IN";
+    try { localStorage.setItem("plan-country", c); } catch (e) {}
+    return c;
+  })();
+  const CUR = COUNTRIES[COUNTRY];
+  const fmt = (v) => CUR.sym + (CUR.dec ? v.toFixed(CUR.dec) : Math.round(v));
+  PLANS.forEach((p) => {
+    const [price, strike] = PRICES[COUNTRY][p.id];
+    p.value = price;
+    p.price = fmt(price);
+    p.strike = strike ? fmt(strike) : null;
+    p.pay = p.price;
+  });
 
   const hasGsap = typeof window.gsap !== "undefined";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,7 +117,7 @@
           <div class="price">
             <div class="price__text">
               <span class="price__period">${p.period}</span>
-              <span class="price__amount">${p.price}${p.strike ? `<span class="price__strike">${p.strike}</span>` : ""}</span>
+              <span class="price__amount"><span class="price__now">${p.price}</span><span class="price__strike"${p.strike ? "" : " hidden"}>${p.strike || ""}</span></span>
             </div>
             <span class="price__tick">
               <img class="unchecked" src="${A}tick-unchecked.svg" width="16.6851" height="16.6851" alt="" />
@@ -99,6 +131,32 @@
   const plansEl = document.getElementById("plans");
   plansEl.innerHTML = PLANS.map(cardHTML).join("");
   const cards = [...plansEl.querySelectorAll(".plan")];
+
+  /* ---------- Coupons: data + price maths ---------- */
+  // pct = discount fraction; max = cap in ₹ (applies to ₹ prices only)
+  const COUPONS = [
+    { code: "PAYTM200", sub: "Pay with Paytm UPI | Valid till 24 April, 2026",
+      logo: "coupon-paytm.svg", pct: 0.2, max: { IN: 200, US: 3, CA: 4 }, listed: true },
+    { code: "GPAY100", sub: "Pay with Paytm UPI | Valid till 22 April, 2026",
+      logo: "coupon-gpay.png", pct: 0.1, max: { IN: 100, US: 1.5, CA: 2 }, listed: true },
+    { code: "BHIM10", pct: 0.1, label: "10% Discount" }, // typed-in code
+  ];
+  // Cap + copy in the selected currency
+  COUPONS.forEach((c) => {
+    if (!c.max) return;
+    c.cap = c.max[COUNTRY];
+    const capText = c.cap % 1 === 0 ? CUR.sym + c.cap : fmt(c.cap); // "$3", not "$3.00"
+    c.title = `Earn up to ${capText} Cashback`;
+    c.label = `Up to ${capText} off`;
+  });
+  let coupon = null;
+
+  const discounted = (value, c) => {
+    let off = value * c.pct;
+    if (c.cap) off = Math.min(off, c.cap);
+    return fmt(Math.max(0, value - off));
+  };
+  const payFor = (plan) => (coupon ? discounted(plan.value, coupon) : plan.pay);
 
   /* ---------- Selection ---------- */
   const payAmount = document.getElementById("payAmount");
@@ -146,7 +204,7 @@
     if (focus) card.focus();
 
     const plan = PLANS.find((p) => p.id === card.dataset.id);
-    setPay(plan.pay, animate);
+    setPay(payFor(plan), animate);
 
     if (!hasGsap) {
       cards.forEach((c) => {
@@ -268,6 +326,209 @@
   });
   showSlide(0);
   startSlider();
+
+  /* ---------- Coupon popup, confetti, applied banner ---------- */
+  // Built here (not in each HTML file) so v1, v2 and v3 behave identically.
+  const couponLine = document.querySelector(".coupon");
+  if (couponLine) {
+    // Confetti library, loaded once on demand
+    let confettiReady = null;
+    const loadConfetti = () => confettiReady || (confettiReady = new Promise((res) => {
+      if (window.confetti) return res(window.confetti);
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js";
+      s.onload = () => res(window.confetti);
+      s.onerror = () => res(null);
+      document.head.appendChild(s);
+    }));
+    loadConfetti();
+
+    // Slot keeps the line's layout height; the banner sits centred on it
+    const slot = document.createElement("div");
+    slot.className = "coupon-slot";
+    couponLine.replaceWith(slot);
+    slot.appendChild(couponLine);
+    slot.insertAdjacentHTML("beforeend", `
+      <div class="coupon-applied" role="status" hidden>
+        <svg class="coupon-applied__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.8"/>
+          <path class="coupon-applied__check" d="M7.5 12.3l3 3 6-6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="coupon-applied__text"></span>
+        <button type="button" class="coupon-applied__remove">Remove</button>
+      </div>`);
+    const banner = slot.querySelector(".coupon-applied");
+
+    // Modal (inside the stage so it scales with the page)
+    const listHTML = COUPONS.filter((c) => c.listed).map((c) => `
+      <div class="coupon-row">
+        <img class="coupon-row__logo" src="${A}${c.logo}" width="36" height="36" alt="" />
+        <div class="coupon-row__info">
+          <p class="coupon-row__title">${c.title}</p>
+          <p class="coupon-row__sub">${c.sub}</p>
+        </div>
+        <img class="coupon-divider" src="${A}coupon-divider.svg" width="1" height="22" alt="" />
+        <button type="button" class="coupon-btn" data-code="${c.code}">Apply</button>
+      </div>`).join("");
+
+    stage.insertAdjacentHTML("beforeend", `
+      <div class="coupon-overlay" hidden>
+        <div class="coupon-modal" role="dialog" aria-modal="true" aria-labelledby="couponTitle">
+          <p class="coupon-modal__title" id="couponTitle">Coupon</p>
+          <div class="coupon-modal__list">
+            <div class="coupon-input-wrap">
+              <form class="coupon-input" novalidate>
+                <input type="text" class="coupon-input__field" placeholder="Have a Coupon code? Type here" autocomplete="off" spellcheck="false" aria-label="Coupon code" />
+                <img class="coupon-divider" src="${A}coupon-divider.svg" width="1" height="22" alt="" />
+                <button type="submit" class="coupon-btn coupon-btn--input" disabled>Apply</button>
+              </form>
+              <p class="coupon-input__error" aria-live="polite"></p>
+            </div>
+            <div class="coupon-modal__available">
+              <p class="coupon-modal__label">Available Coupons</p>
+              ${listHTML}
+            </div>
+          </div>
+        </div>
+      </div>`);
+    const overlay = stage.querySelector(".coupon-overlay");
+    const modal = overlay.querySelector(".coupon-modal");
+    const form = overlay.querySelector(".coupon-input");
+    const field = overlay.querySelector(".coupon-input__field");
+    const fieldBtn = overlay.querySelector(".coupon-btn--input");
+    const errorEl = overlay.querySelector(".coupon-input__error");
+    let lastFocus = null;
+
+    const anim = hasGsap && !reduce;
+
+    function openModal() {
+      lastFocus = document.activeElement;
+      overlay.hidden = false;
+      field.value = ""; fieldBtn.disabled = true; errorEl.textContent = "";
+      form.classList.remove("is-error");
+      if (anim) {
+        gsap.killTweensOf([overlay, modal]);
+        gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
+        gsap.fromTo(modal, { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.5)" });
+        gsap.fromTo(modal.querySelectorAll(".coupon-input, .coupon-modal__label, .coupon-row"),
+          { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.06, delay: 0.1 });
+      }
+      setTimeout(() => field.focus(), 60);
+    }
+
+    function closeModal() {
+      const done = () => { overlay.hidden = true; if (lastFocus) lastFocus.focus(); };
+      if (!anim) return done();
+      gsap.to(modal, { opacity: 0, y: 12, scale: 0.97, duration: 0.25, ease: "power2.in" });
+      gsap.to(overlay, { opacity: 0, duration: 0.3, ease: "power2.in", delay: 0.05, onComplete: done });
+    }
+
+    // Slash (or restore) every card price; animate the change
+    function renderPrices(animateIt) {
+      cards.forEach((card) => {
+        const plan = PLANS.find((p) => p.id === card.dataset.id);
+        const now = card.querySelector(".price__now");
+        const strike = card.querySelector(".price__strike");
+        const newNow = coupon ? discounted(plan.value, coupon) : plan.price;
+        const newStrike = coupon ? plan.price : plan.strike || "";
+        now.textContent = newNow;
+        strike.textContent = newStrike;
+        strike.hidden = !newStrike;
+        card.classList.toggle("has-coupon", !!coupon);
+        if (animateIt && anim) {
+          gsap.fromTo(now, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+          if (newStrike) gsap.fromTo(strike, { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", delay: 0.12 });
+        }
+      });
+      const plan = PLANS.find((p) => p.id === selected.dataset.id);
+      setPay(payFor(plan), animateIt);
+    }
+
+    function showBanner(on) {
+      if (on) {
+        banner.querySelector(".coupon-applied__text").textContent = `${coupon.code} applied: ${coupon.label}`;
+        banner.hidden = false;
+        couponLine.classList.add("is-hidden");
+        if (anim) {
+          gsap.fromTo(banner, { opacity: 0, y: 10, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" });
+          const check = banner.querySelector(".coupon-applied__check");
+          const len = check.getTotalLength();
+          gsap.fromTo(check, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", delay: 0.25 });
+        }
+      } else {
+        const done = () => { banner.hidden = true; couponLine.classList.remove("is-hidden"); };
+        if (!anim) return done();
+        gsap.to(banner, { opacity: 0, y: -6, duration: 0.25, ease: "power2.in", onComplete: () => {
+          done();
+          gsap.fromTo(couponLine, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "all" });
+        } });
+      }
+    }
+
+    async function celebrate() {
+      const confetti = await loadConfetti();
+      if (!confetti || reduce) return;
+      const colors = ["#ffffff", "#f6e3e7", "#9c8868", "#af79d3", "#8f43c4", "#21b356"];
+      // ticks ≈ frames at 60fps; opacity fades linearly over them.
+      // 208 (was 220) → fade is steeper from the start and completes ~200ms sooner;
+      // velocity, gravity and burst timing are unchanged, so motion speed is the same.
+      const base = { particleCount: 70, spread: 70, startVelocity: 48, ticks: 208, gravity: 1, scalar: 0.9, zIndex: 2000, colors };
+      confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
+      confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
+      setTimeout(() => confetti({ ...base, particleCount: 90, spread: 110, startVelocity: 36, origin: { x: 0.5, y: 0.45 } }), 180);
+    }
+
+    function applyCoupon(c, btn) {
+      coupon = c;
+      if (btn && anim) gsap.fromTo(btn, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" });
+      celebrate();
+      setTimeout(() => {
+        closeModal();
+        renderPrices(true);
+        showBanner(true);
+      }, anim ? 350 : 0);
+    }
+
+    function removeCoupon() {
+      coupon = null;
+      renderPrices(true);
+      showBanner(false);
+    }
+
+    // Wiring
+    const opener = couponLine.querySelector(".coupon__link") || couponLine;
+    opener.addEventListener("click", (e) => { e.preventDefault(); openModal(); });
+    banner.querySelector(".coupon-applied__remove").addEventListener("click", removeCoupon);
+
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !overlay.hidden) closeModal(); });
+
+    overlay.querySelectorAll(".coupon-row .coupon-btn").forEach((b) =>
+      b.addEventListener("click", () => applyCoupon(COUPONS.find((c) => c.code === b.dataset.code), b)));
+
+    field.addEventListener("input", () => {
+      fieldBtn.disabled = !field.value.trim();
+      errorEl.textContent = "";
+      form.classList.remove("is-error");
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = field.value.trim().toUpperCase();
+      const c = COUPONS.find((x) => x.code === code);
+      if (c) return applyCoupon(c, fieldBtn);
+      errorEl.textContent = "This coupon code isn't valid. Try BHIM10.";
+      form.classList.add("is-error");
+      if (anim) gsap.fromTo(form, { x: 0 }, { keyframes: { x: [-8, 8, -5, 5, 0] }, duration: 0.4, ease: "power1.out" });
+    });
+
+    // Press feedback on the popup's Apply buttons
+    overlay.querySelectorAll(".coupon-btn").forEach((b) => {
+      b.addEventListener("pointerdown", () => anim && !b.disabled && gsap.to(b, { scale: 0.92, duration: 0.12 }));
+      const up = () => anim && gsap.to(b, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" });
+      b.addEventListener("pointerup", up);
+      b.addEventListener("pointerleave", up);
+    });
+  }
 
   /* ---------- Initial state + entrance ---------- */
   select(cards[0], { animate: false });

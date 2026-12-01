@@ -72,6 +72,50 @@
   .version:hover .open { color: #fff; transform: translateX(3px); }
   .meta h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
   .meta p { font-size: 13px; line-height: 20px; color: var(--sub); }
+
+  /* ---------- Title row + country picker ---------- */
+  .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+
+  .country { position: relative; flex: none; margin-top: 2px; }
+  .country__btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-width: 136px; height: 46px; padding: 0 14px 0 16px;
+    border-radius: 8px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.07);
+    color: #fff; font: 500 16px/1 "Inter", system-ui, sans-serif; cursor: pointer;
+    transition: background-color 250ms, border-color 250ms, transform 200ms var(--ease);
+  }
+  .country__btn:hover { background: rgba(255,255,255,0.1); }
+  .country__btn:active { transform: scale(0.97); }
+  .country__btn:focus-visible { outline: none; border-color: #8f43c4; }
+  .country__chev { transition: transform 350ms var(--ease); flex: none; }
+  .country.is-open .country__chev { transform: rotate(180deg); }
+
+  .country__list {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 10;
+    min-width: 100%; padding: 6px; list-style: none;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(24,24,24,0.98);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    opacity: 0; transform: translateY(-6px) scale(0.97); transform-origin: top right;
+    pointer-events: none; visibility: hidden;
+    transition: opacity 220ms var(--ease), transform 300ms var(--ease), visibility 0s linear 300ms;
+  }
+  .country.is-open .country__list {
+    opacity: 1; transform: none; pointer-events: auto; visibility: visible;
+    transition: opacity 220ms var(--ease), transform 300ms var(--ease), visibility 0s;
+  }
+  .country__opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 10px 10px 12px; border-radius: 6px;
+    font-size: 15px; line-height: 20px; color: var(--sub); cursor: pointer; white-space: nowrap;
+    transition: background-color 180ms, color 180ms;
+  }
+  .country__opt small { color: #777; font-size: 13px; margin-left: 6px; }
+  .country__opt.is-active, .country__opt:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .country__opt[aria-selected="true"] { color: #fff; }
+  .country__tick { opacity: 0; flex: none; color: #af79d3; }
+  .country__opt[aria-selected="true"] .country__tick { opacity: 1; }
 </style>
 </head>
 <body>
@@ -81,8 +125,27 @@
       <span>Subscription plan page</span>
     </header>
 
-    <h1>Pick a version</h1>
-    <p class="lede">Three takes on the plan selection page. Previews are live; click one to open it full screen.</p>
+    <div class="title-row">
+      <div>
+        <h1>Pick a version</h1>
+        <p class="lede">Three takes on the plan selection page. Previews are live; click one to open it full screen.</p>
+      </div>
+
+      <!-- Country: sets plan prices + currency in all three versions -->
+      <div class="country" id="country">
+        <button type="button" class="country__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country">
+          <span class="country__label">India</span>
+          <svg class="country__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <ul class="country__list" role="listbox" tabindex="-1" aria-label="Country">
+          <li class="country__opt" role="option" data-code="US"><span>USA<small>$</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="CA"><span>Canada<small>C$</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="IN"><span>India<small>₹</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+        </ul>
+      </div>
+    </div>
 
     <div class="grid">
       <a class="version" href="v1.html">
@@ -113,5 +176,74 @@
       </a>
     </div>
   </main>
+
+  <script>
+    /* Country picker: remembers the choice and passes ?country= to every version + preview */
+    (() => {
+      const root = document.getElementById("country");
+      const btn = root.querySelector(".country__btn");
+      const list = root.querySelector(".country__list");
+      const opts = [...list.querySelectorAll(".country__opt")];
+      const label = root.querySelector(".country__label");
+      const NAMES = { US: "USA", CA: "Canada", IN: "India" };
+      let current = "IN";
+      try { if (NAMES[localStorage.getItem("plan-country")]) current = localStorage.getItem("plan-country"); } catch (e) {}
+      let active = -1;
+
+      function apply(code, reloadPreviews) {
+        current = code;
+        label.textContent = NAMES[code];
+        opts.forEach((o) => o.setAttribute("aria-selected", String(o.dataset.code === code)));
+        try { localStorage.setItem("plan-country", code); } catch (e) {}
+        const q = `?country=${code.toLowerCase()}`;
+        document.querySelectorAll(".version").forEach((a) => {
+          const page = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", page + q);
+          const frame = a.querySelector("iframe");
+          const next = page + q;
+          if (reloadPreviews || frame.getAttribute("src") !== next) frame.setAttribute("src", next);
+        });
+      }
+
+      function setActive(i) {
+        active = (i + opts.length) % opts.length;
+        opts.forEach((o, n) => o.classList.toggle("is-active", n === active));
+      }
+      function open() {
+        root.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        setActive(opts.findIndex((o) => o.dataset.code === current));
+        list.focus();
+      }
+      function close(focusBtn = true) {
+        root.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+        if (focusBtn) btn.focus();
+      }
+      function choose(i) {
+        const code = opts[i].dataset.code;
+        close();
+        if (code !== current) apply(code, true);
+      }
+
+      btn.addEventListener("click", () => (root.classList.contains("is-open") ? close() : open()));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+      });
+      opts.forEach((o, i) => {
+        o.addEventListener("click", () => choose(i));
+        o.addEventListener("mousemove", () => setActive(i));
+      });
+      list.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+        else if (e.key === "Escape" || e.key === "Tab") { close(e.key === "Escape"); }
+      });
+      document.addEventListener("click", (e) => { if (!root.contains(e.target) && root.classList.contains("is-open")) close(false); });
+
+      apply(current, false);
+    })();
+  </script>
 </body>
 </html>
