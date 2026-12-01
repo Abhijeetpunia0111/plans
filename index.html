@@ -3,68 +3,115 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Choose your plan</title>
+<title>Plan page — versions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --sub: #acacac;
+    --line: #2a2a2a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; background: var(--bg); color: #fff; font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 56px 40px 64px; }
+
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 48px; }
+  header img { width: 44px; height: 27.5px; display: block; }
+  header span { color: var(--sub); font-size: 14px; }
+
+  h1 {
+    font-size: 32px; line-height: 44px; font-weight: 600;
+    background: linear-gradient(180deg, #f6e3e7 24.85%, #9c8868 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { margin-top: 8px; color: var(--sub); font-size: 16px; line-height: 24px; }
+
+  .grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+  .version {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(30,30,30,0.6), rgba(22,22,22,0.6));
+    transition: transform 500ms var(--ease), border-color 400ms var(--ease), box-shadow 500ms var(--ease);
+  }
+  .version:hover,
+  .version:focus-visible {
+    transform: translateY(-4px);
+    border-color: #8f43c4;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    outline: none;
+  }
+  .version:active { transform: translateY(-2px) scale(0.985); transition-duration: 150ms; }
+
+  /* Live preview: the real page, shrunk. It fits itself to the frame. */
+  .preview { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .preview iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 0; pointer-events: none;
+  }
+  .preview::after {           /* light sheen on hover */
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.08) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+  .version:hover .preview::after { transition: transform 900ms var(--ease); transform: translateX(100%); }
+
+  .meta { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .meta__top { display: flex; align-items: center; justify-content: space-between; }
+  .tag { font-size: 12px; font-weight: 600; color: #af79d3; }
+  .open { font-size: 13px; color: var(--sub); transition: color 300ms, transform 400ms var(--ease); }
+  .version:hover .open { color: #fff; transform: translateX(3px); }
+  .meta h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
+  .meta p { font-size: 13px; line-height: 20px; color: var(--sub); }
+</style>
 </head>
 <body>
-  <div class="viewport">
-    <main class="stage" id="stage">
+  <main class="wrap">
+    <header>
+      <img src="assets/liv-logo.png" alt="LIV" />
+      <span>Subscription plan page</span>
+    </header>
 
-      <!-- Hero artwork (top right) -->
-      <div class="artwork" aria-hidden="true">
-        <div class="artwork__fade-x">
-          <div class="artwork__slides" id="slides">
-            <img class="artwork__img is-active" src="assets/hero-artwork.png" alt="" />
-            <img class="artwork__img" src="assets/hero-2.jpg" alt="" />
-            <img class="artwork__img" src="assets/hero-3.jpg" alt="" />
-          </div>
+    <h1>Pick a version</h1>
+    <p class="lede">Three takes on the plan selection page. Previews are live; click one to open it full screen.</p>
+
+    <div class="grid">
+      <a class="version" href="v1.html">
+        <div class="preview"><iframe src="v1.html" title="Version 1 preview" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="meta">
+          <div class="meta__top"><span class="tag">V1</span><span class="open">Open →</span></div>
+          <h2>Original Figma layout</h2>
+          <p>Hero artwork top right, plan cards in a row, Inter type.</p>
         </div>
-        <div class="artwork__progress" id="slideProgress">
-          <span><i></i></span><span><i></i></span><span><i></i></span>
+      </a>
+
+      <a class="version" href="V2.html">
+        <div class="preview"><iframe src="V2.html" title="Version 2 preview" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="meta">
+          <div class="meta__top"><span class="tag">V2</span><span class="open">Open →</span></div>
+          <h2>Manrope + square corners</h2>
+          <p>Same layout with Manrope and Instrument Sans type and no rounded corners.</p>
         </div>
-      </div>
+      </a>
 
-      <!-- Header -->
-      <header class="topbar" data-anim="fade">
-        <button class="icon-btn" aria-label="Go back">
-          <img src="assets/back-arrow.svg" width="24" height="24" alt="" />
-        </button>
-        <img class="logo" src="assets/liv-logo.png" alt="LIV" />
-      </header>
-
-      <!-- Heading -->
-      <section class="intro">
-        <h1 class="intro__title" data-anim="rise">Unlock Unlimited Entertainment</h1>
-        <p class="intro__sub" data-anim="rise">Upgrade Your Subscription Plan</p>
-      </section>
-
-      <!-- Plans -->
-      <div class="plans" id="plans" role="radiogroup" aria-label="Subscription plans"></div>
-
-      <!-- Footer bar -->
-      <footer class="bottombar" data-anim="fade">
-        <p class="coupon">Do you have any coupon? <a href="#" class="coupon__link">Apply Here</a></p>
-
-        <button class="pay-btn" id="payBtn" type="button">
-          <span class="pay-btn__sheen" aria-hidden="true"></span>
-          <span class="pay-btn__ripple" aria-hidden="true"></span>
-          <span class="pay-btn__label">Pay <span class="pay-btn__amount" id="payAmount"><span>₹499</span></span></span>
-        </button>
-
-        <div class="account">
-          <p class="account__id">Logged in account: 9983924829</p>
-          <p class="account__links">
-            <a href="#">Terms and Condition</a><span>  ·  </span><a href="#">Privacy Policy</a><span>  ·  </span><a href="#">FAQ</a>
-          </p>
+      <a class="version" href="v3.html">
+        <div class="preview"><iframe src="v3.html" title="Version 3 preview" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="meta">
+          <div class="meta__top"><span class="tag">V3</span><span class="open">Open →</span></div>
+          <h2>Poster panel</h2>
+          <p>Curved poster slider with colour from each poster, scrolling plan cards.</p>
         </div>
-      </footer>
-    </main>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="app.js"></script>
+      </a>
+    </div>
+  </main>
 </body>
 </html>
