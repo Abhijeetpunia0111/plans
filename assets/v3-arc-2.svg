@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1720.23" height="1639" viewBox="0 0 1720.23 1639" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Ellipse 2" filter="url(#filter0_f_0_948)">
+<use xlink:href="#stroke0_0_948" fill="#131313" style="fill:#131313;fill:color(display-p3 0.0731 0.0731 0.0731);fill-opacity:1;"/>
+<mask id="stroke1_0_948" fill="white">
+<use xlink:href="#stroke0_0_948"/>
+</mask>
+<path d="M1716.23 819.5C1716.23 1269.89 1332.93 1635 860.115 1635C387.296 1635 4 1269.89 4 819.5C4 369.112 387.296 4 860.115 4C1332.93 4 1716.23 369.112 1716.23 819.5Z" stroke-width="4.27523" stroke="#202020" style="stroke:#202020;stroke:color(display-p3 0.1255 0.1255 0.1255);stroke-opacity:1;" mask="url(#stroke1_0_948)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_948" x="0" y="0" width="1720.23" height="1639" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_948"/>
+</filter>
+<path id="stroke0_0_948" d="M1716.23 819.5C1716.23 1269.89 1332.93 1635 860.115 1635C387.296 1635 4 1269.89 4 819.5C4 369.112 387.296 4 860.115 4C1332.93 4 1716.23 369.112 1716.23 819.5Z"/>
+</defs>
+</svg>

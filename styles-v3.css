@@ -1,0 +1,97 @@
+/* v3 layout — poster panel on the left, plans on the right.
+   Loaded after styles.css; only overrides what differs. */
+
+/* Soft colour wash on the right, as in the design */
+.v3 {
+  background:
+    radial-gradient(520px 420px at 100% 0%, rgba(40,60,120,0.28), transparent 70%),
+    radial-gradient(560px 460px at 100% 100%, rgba(120,30,40,0.30), transparent 70%),
+    radial-gradient(520px 380px at 80% 70%, rgba(70,30,110,0.22), transparent 70%),
+    var(--bg);
+}
+
+/* ---------- Poster panel: top → 70% of page height, soft-blended on every side ---------- */
+.v3 .artwork {
+  left: 0;
+  right: auto;
+  top: 0;
+  width: 470px;
+  height: 70%;            /* 537.6px of the 768px canvas */
+}
+/* Left + right: alpha fade (no hard clip), so the poster melts into the page.
+   Left edge fades gently so it also blends when the window letterboxes. */
+.v3 .artwork__fade-x {
+  -webkit-mask-image: linear-gradient(90deg,
+    rgba(0,0,0,0.35) 0%, #000 9%, #000 52%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.15) 88%, transparent 100%);
+          mask-image: linear-gradient(90deg,
+    rgba(0,0,0,0.35) 0%, #000 9%, #000 52%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.15) 88%, transparent 100%);
+}
+/* Bottom: eased fade so there's no visible line where the image ends */
+.v3 .artwork__slides {
+  -webkit-mask-image: linear-gradient(180deg,
+    #000 0%, #000 62%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.2) 92%, transparent 100%);
+          mask-image: linear-gradient(180deg,
+    #000 0%, #000 62%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.2) 92%, transparent 100%);
+}
+/* Portrait posters: keep faces in frame */
+.v3 .artwork__img { object-position: 50% 30%; transform-origin: 50% 30%; }
+/* Darken the top-left so the back arrow + logo stay readable */
+.v3 .artwork__fade-x::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 22%);
+  pointer-events: none;
+}
+.v3 .artwork__progress {
+  top: auto;
+  bottom: 28px;
+  right: auto;
+  left: 48px;
+}
+
+/* ---------- Header ---------- */
+.v3 .intro {
+  left: 428px;
+  top: 45px;
+  gap: 16px;
+}
+.v3 .account__id {
+  position: absolute;
+  top: 45px;
+  right: 86px;
+  filter: drop-shadow(0 4px 2px rgba(0,0,0,0.25));
+}
+
+/* ---------- Plans: horizontal scroller that bleeds off the right edge ---------- */
+.v3 .plans {
+  left: 419px;          /* 428 − 9px for the hover ring */
+  right: 0;
+  top: 190px;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px 48px 56px 9px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding: 0 48px 0 9px;
+  scrollbar-width: none;
+}
+.v3 .plans::-webkit-scrollbar { display: none; }
+.v3 .plan { flex: none; }
+
+/* ---------- Footer: coupon above the pay button, links bottom right ---------- */
+.v3 .bottombar {
+  left: 432px;
+  top: 620px;
+  width: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.v3 .pay-btn { margin-left: -4px; }
+.v3 .account__links {
+  position: absolute;
+  right: 86px;
+  bottom: 56px;
+  filter: drop-shadow(0 4px 2px rgba(0,0,0,0.25));
+}

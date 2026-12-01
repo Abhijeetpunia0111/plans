@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Choose your plan (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles-v3.css" />
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage v3" id="stage">
+
+      <!-- Poster panel (left, curved edge) -->
+      <div class="artwork" aria-hidden="true">
+        <div class="artwork__fade-x">
+          <div class="artwork__slides" id="slides">
+            <img class="artwork__img is-active" src="assets/v3-poster-1.jpg" alt="" />
+            <img class="artwork__img" src="assets/v3-poster-2.jpg" alt="" />
+            <img class="artwork__img" src="assets/v3-poster-3.jpg" alt="" />
+          </div>
+        </div>
+        <div class="artwork__progress" id="slideProgress">
+          <span><i></i></span><span><i></i></span><span><i></i></span>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="topbar" data-anim="fade">
+        <button class="icon-btn" aria-label="Go back">
+          <img src="assets/back-arrow.svg" width="24" height="24" alt="" />
+        </button>
+        <img class="logo" src="assets/liv-logo.png" alt="LIV" />
+      </header>
+
+      <p class="account__id" data-anim="rise">Logged in account: 9983924829</p>
+
+      <!-- Heading -->
+      <section class="intro">
+        <h1 class="intro__title" data-anim="rise">Unlock Unlimited Entertainment</h1>
+        <p class="intro__sub" data-anim="rise">Upgrade Your Subscription Plan</p>
+      </section>
+
+      <!-- Plans (horizontal scroller) -->
+      <div class="plans" id="plans" role="radiogroup" aria-label="Subscription plans"></div>
+
+      <!-- Footer -->
+      <footer class="bottombar" data-anim="fade">
+        <p class="coupon">Do you have any coupon? <a href="#" class="coupon__link">Apply Here</a></p>
+
+        <button class="pay-btn" id="payBtn" type="button">
+          <span class="pay-btn__sheen" aria-hidden="true"></span>
+          <span class="pay-btn__ripple" aria-hidden="true"></span>
+          <span class="pay-btn__label">Pay <span class="pay-btn__amount" id="payAmount"><span>₹499</span></span></span>
+        </button>
+      </footer>
+
+      <p class="account__links">
+        <a href="#">Terms and Condition</a><span>  ·  </span><a href="#">Privacy Policy</a><span>  ·  </span><a href="#">FAQ</a>
+      </p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    /* v3: plans row scrolls sideways — mouse wheel scrolls it, and a picked card slides fully into view */
+    (() => {
+      const row = document.getElementById("plans");
+      row.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        row.scrollBy({ left: e.deltaY, behavior: "smooth" });
+        e.preventDefault();
+      }, { passive: false });
+      row.addEventListener("click", (e) => {
+        const card = e.target.closest(".plan");
+        if (card) card.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      });
+    })();
+  </script>
+</body>
+</html>

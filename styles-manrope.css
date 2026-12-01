@@ -1,0 +1,19 @@
+/* Variant of index.html: Manrope + Instrument Sans, square corners.
+   Loaded after styles.css and only overrides what differs. */
+
+/* Body copy: Instrument Sans */
+body,
+.account__id { font-family: "Instrument Sans", system-ui, sans-serif; }
+
+/* Display / headings / prices / CTA: Manrope */
+.intro__title,
+.plan__name,
+.price__amount,
+.pay-btn__label { font-family: "Manrope", system-ui, sans-serif; }
+
+/* Zero roundness on cards and buttons */
+.plan,
+.plan__ring,
+.plan__card,
+.price,
+.pay-btn { border-radius: 0; }

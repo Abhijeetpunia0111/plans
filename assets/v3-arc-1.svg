@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1602" height="1526" viewBox="0 0 1602 1526" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 1">
+<path d="M1602 763C1602 1184.39 1243.38 1526 801 1526C358.62 1526 0 1184.39 0 763C0 341.607 358.62 0 801 0C1243.38 0 1602 341.607 1602 763Z" fill="url(#paint0_linear_0_925)"/>
+<mask id="stroke0_0_925" fill="white">
+<path d="M1602 763C1602 1184.39 1243.38 1526 801 1526C358.62 1526 0 1184.39 0 763C0 341.607 358.62 0 801 0C1243.38 0 1602 341.607 1602 763Z"/>
+</mask>
+<path d="M1602 763C1602 1184.39 1243.38 1526 801 1526C358.62 1526 0 1184.39 0 763C0 341.607 358.62 0 801 0C1243.38 0 1602 341.607 1602 763Z" stroke-width="4" stroke="#202020" style="stroke:#202020;stroke:color(display-p3 0.1255 0.1255 0.1255);stroke-opacity:1;" mask="url(#stroke0_0_925)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_925" x1="801" y1="0" x2="801" y2="1526" gradientUnits="userSpaceOnUse">
+<stop stop-color="#131313" style="stop-color:#131313;stop-color:color(display-p3 0.0731 0.0731 0.0731);stop-opacity:1;"/>
+<stop offset="0.63422" stop-color="#131313" stop-opacity="0.5" style="stop-color:#131313;stop-color:color(display-p3 0.0745 0.0745 0.0745);stop-opacity:0.5;"/>
+</linearGradient>
+</defs>
+</svg>
