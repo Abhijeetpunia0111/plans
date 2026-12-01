@@ -1,61 +1,114 @@
-/* v3 layout — poster panel on the left, plans on the right.
+/* v3 layout — Figma "renew consent" (Sonyliv Tablet V1, node 1158:59489).
    Loaded after styles.css; only overrides what differs. */
 
-/* Soft colour wash on the right, as in the design */
-.v3 {
+/* ---------- Background arcs ---------- */
+.v3-bg { position: absolute; inset: 0; pointer-events: none; }
+
+/* Each arc SVG is drawn horizontally and rotated -90° in Figma */
+.v3-arc { position: absolute; }
+.v3-arc img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.v3-arc--1 { left: -1112px; top: -417px;     width: 1526px; height: 1602px; }
+.v3-arc--2 { left: -1087px; top: -472.115px; width: 1631px; height: 1712.229px; }
+.v3-arc--3 { left: -1012px; top: -529.329px; width: 1740px; height: 1826.658px; }
+
+/* Colour wash down the right edge: blue (top) → maroon (bottom), fading left */
+.v3-wash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 548px;
+  height: 770px;
+  opacity: 0.5;
   background:
-    radial-gradient(520px 420px at 100% 0%, rgba(40,60,120,0.28), transparent 70%),
-    radial-gradient(560px 460px at 100% 100%, rgba(120,30,40,0.30), transparent 70%),
-    radial-gradient(520px 380px at 80% 70%, rgba(70,30,110,0.22), transparent 70%),
-    var(--bg);
+    linear-gradient(90deg, #0a0a0a 0%, rgba(10,10,10,0.703) 34.718%, rgba(10,10,10,0) 100%),
+    linear-gradient(180deg, #2e4368 0%, #342150 30.208%, #461d3f 64.583%, #642529 100%);
 }
 
-/* ---------- Poster panel: top → 70% of page height, soft-blended on every side ---------- */
-.v3 .artwork {
+/* ---------- Poster slider ---------- */
+/* Inner arc geometry from Figma (Ellipse 1): centre (-350px, 382px), radii 763 × 801.
+   Clipped 2px inside so the arc's rim line stays visible. */
+
+/* Colour panel: fills the arc top → bottom with the active poster's picked colour */
+.v3-tint {
+  position: absolute;
   left: 0;
-  right: auto;
   top: 0;
-  width: 470px;
-  height: 70%;            /* 537.6px of the 768px canvas */
+  width: 420px;
+  height: 100%;
+  background-color: #023640;
+  clip-path: ellipse(763px 801px at -349px 384px);
+  transition: background-color 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
 }
-/* Left + right: alpha fade (no hard clip), so the poster melts into the page.
-   Left edge fades gently so it also blends when the window letterboxes. */
-.v3 .artwork__fade-x {
-  -webkit-mask-image: linear-gradient(90deg,
-    rgba(0,0,0,0.35) 0%, #000 9%, #000 52%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.15) 88%, transparent 100%);
-          mask-image: linear-gradient(90deg,
-    rgba(0,0,0,0.35) 0%, #000 9%, #000 52%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.15) 88%, transparent 100%);
-}
-/* Bottom: eased fade so there's no visible line where the image ends */
-.v3 .artwork__slides {
-  -webkit-mask-image: linear-gradient(180deg,
-    #000 0%, #000 62%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.2) 92%, transparent 100%);
-          mask-image: linear-gradient(180deg,
-    #000 0%, #000 62%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.2) 92%, transparent 100%);
-}
-/* Portrait posters: keep faces in frame */
-.v3 .artwork__img { object-position: 50% 30%; transform-origin: 50% 30%; }
-/* Darken the top-left so the back arrow + logo stay readable */
-.v3 .artwork__fade-x::after {
+/* Gentle depth toward the bottom, still clearly the poster colour */
+.v3-tint::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 22%);
-  pointer-events: none;
-}
-.v3 .artwork__progress {
-  top: auto;
-  bottom: 28px;
-  right: auto;
-  left: 48px;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.28) 100%);
 }
 
-/* ---------- Header ---------- */
-.v3 .intro {
-  left: 428px;
-  top: 45px;
-  gap: 16px;
+/* Poster: top of page → 80% of height, melting into the colour panel */
+.v3 .artwork {
+  left: -60.551px;
+  top: -2px;
+  right: auto;
+  width: 535.102px;
+  height: 616.4px;                 /* 80% of 768 (+2px bleed) */
+  overflow: visible;
+  clip-path: ellipse(763px 801px at -288.449px 386px);
 }
+.v3 .artwork__fade-x {
+  -webkit-mask-image: linear-gradient(180deg,
+    #000 0%, #000 55%, rgba(0,0,0,0.8) 66%, rgba(0,0,0,0.5) 77%, rgba(0,0,0,0.22) 88%, rgba(0,0,0,0.06) 95%, transparent 100%);
+          mask-image: linear-gradient(180deg,
+    #000 0%, #000 55%, rgba(0,0,0,0.8) 66%, rgba(0,0,0,0.5) 77%, rgba(0,0,0,0.22) 88%, rgba(0,0,0,0.06) 95%, transparent 100%);
+}
+.v3 .artwork__slides { -webkit-mask-image: none; mask-image: none; }
+.v3 .artwork__img { object-position: 50% 22%; transform-origin: 50% 30%; }
+/* Hanuman poster: title sits mid-frame — crop so the title lands above the fade, not across it */
+.v3 .artwork__img:nth-child(2) { object-position: 50% 40%; }
+
+/* Oval overlay: 20% black over poster + colour panel (posters read too bright),
+   plus a thin light rim on the curve that hides Ellipse 1's dark #202020 stroke. */
+.v3-oval {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 420px;
+  height: 100%;
+  background: rgba(0,0,0,0.2);
+  clip-path: ellipse(763px 801px at -349px 384px);
+  pointer-events: none;
+}
+.v3-oval::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);   /* rim: white 10% */
+  -webkit-mask-image: radial-gradient(763px 801px at -349px 384px, transparent 99.78%, #000 99.86%);
+          mask-image: radial-gradient(763px 801px at -349px 384px, transparent 99.78%, #000 99.86%);
+}
+
+/* Slider progress, centred in the poster column, below the image */
+.v3 .artwork__progress {
+  top: 690px;
+  right: auto;
+  left: 123.5px;            /* centre ≈ 153.5px, the poster column centre */
+  gap: 3.493px;
+  height: 2.303px;
+}
+.v3 .artwork__progress span { width: 17.463px; border-radius: 3.493px; }
+
+/* ---------- Header ---------- */
+.v3 .logo { width: 44px; height: 27.5px; }
+.v3 .intro { left: 428px; top: 45px; gap: 16px; }
 .v3 .account__id {
   position: absolute;
   top: 45px;
@@ -63,35 +116,54 @@
   filter: drop-shadow(0 4px 2px rgba(0,0,0,0.25));
 }
 
-/* ---------- Plans: horizontal scroller that bleeds off the right edge ---------- */
+/* ---------- Plans: horizontal scroller ----------
+   Starts at the page edge so cards slide away under the arc; a soft mask fades
+   them out just before the curve instead of cutting them hard. */
 .v3 .plans {
-  left: 419px;          /* 428 − 9px for the hover ring */
+  left: 0;
   right: 0;
   top: 190px;
   align-items: flex-start;
-  gap: 18px;
-  padding: 24px 48px 56px 9px;
+  gap: 16.684px;
+  padding: 24px 48px 56px 432px;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-padding: 0 48px 0 9px;
+  scroll-padding: 0 48px 0 432px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 404px, #000 432px);
+          mask-image: linear-gradient(90deg, transparent 0, transparent 404px, #000 432px);
 }
 .v3 .plans::-webkit-scrollbar { display: none; }
-.v3 .plan { flex: none; }
+.v3 .plan { flex: none; width: 275.394px; }
 
-/* ---------- Footer: coupon above the pay button, links bottom right ---------- */
+/* Card styling per the v3 frame */
+.v3 .plan,
+.v3 .plan__card { border-radius: 7.443px; }
+.v3 .plan__card { background: linear-gradient(180deg, rgba(30,30,30,0.45), rgba(37,37,37,0.45)); }
+.v3 .plan.is-selected .plan__card { border-color: var(--accent-border); box-shadow: none; }
+/* Per-plan colour, a touch deeper than v1/v2 (purple → ~#280c39 as in the frame) */
+.v3 .plan__bg { background: linear-gradient(207.49deg, rgba(27,27,31,0.5) 16.078%, color-mix(in srgb, var(--accent-bg) 76%, #000) 86.509%); }
+/* Selected body gets a faint lift at its bottom edge */
+.v3 .plan.is-selected .plan__body { background: linear-gradient(180deg, rgba(255,255,255,0), rgba(153,153,153,0.1)); }
+.v3 .plan__body { transition: background 420ms var(--ease-out); }
+/* v3 selected state has no outer ring / ground glow (hover keeps the ring) */
+.v3 .plan.is-selected:not(:hover) .plan__ring { opacity: 0; transform: scale(0.965); }
+.v3 .plan__glow { display: none; }
+
+/* ---------- Footer ---------- */
 .v3 .bottombar {
   left: 432px;
   top: 620px;
   width: auto;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: 36px;
 }
 .v3 .pay-btn { margin-left: -4px; }
 .v3 .account__links {
   position: absolute;
-  right: 86px;
-  bottom: 56px;
-  filter: drop-shadow(0 4px 2px rgba(0,0,0,0.25));
+  right: 86px;            /* same right margin as "Logged in account" */
+  top: 695px;
+  width: auto;            /* fixed 255px let the text overflow to the screen edge */
+  text-align: right;
 }

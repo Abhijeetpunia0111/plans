@@ -44,9 +44,12 @@
 
   /* ---------- Fit the 1366×768 canvas to the window ---------- */
   const stage = document.getElementById("stage");
+  // Scale to fit, then widen the canvas so it fills wider-than-16:9 windows
+  // edge to edge (right-anchored elements follow the right edge).
   const fit = () => {
     const s = Math.min(window.innerWidth / 1366, window.innerHeight / 768);
     stage.style.setProperty("--scale", s);
+    stage.style.width = `${Math.max(1366, window.innerWidth / s)}px`;
   };
   fit();
   window.addEventListener("resize", fit);
@@ -246,6 +249,9 @@
   function showSlide(i) {
     slideIdx = (i + slides.length) % slides.length;
     slides.forEach((s, n) => s.classList.toggle("is-active", n === slideIdx));
+    // v3: colour panel follows the active poster's picked colour
+    const tint = document.getElementById("posterTint");
+    if (tint && slides[slideIdx].dataset.tint) tint.style.backgroundColor = slides[slideIdx].dataset.tint;
     bars.forEach((b, n) => {
       b.classList.remove("is-active");
       if (n === slideIdx) { void b.offsetWidth; b.classList.add("is-active"); } // restart fill

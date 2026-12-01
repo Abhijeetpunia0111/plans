@@ -14,18 +14,31 @@
   <div class="viewport">
     <main class="stage v3" id="stage">
 
-      <!-- Poster panel (left, curved edge) -->
+      <!-- Background: concentric arcs + colour wash on the right (Figma 1158:59490–92, Top Gradient) -->
+      <div class="v3-bg" aria-hidden="true">
+        <div class="v3-arc v3-arc--3"><img src="assets/v3-arc-3.svg" width="1838.66" height="1752" alt="" /></div>
+        <div class="v3-arc v3-arc--2"><img src="assets/v3-arc-2.svg" width="1720.23" height="1639" alt="" /></div>
+        <div class="v3-arc v3-arc--1"><img src="assets/v3-arc-1.svg" width="1602" height="1526" alt="" /></div>
+        <div class="v3-wash"></div>
+      </div>
+
+      <!-- Colour panel inside the arc: takes each poster's most-used (non-white) colour -->
+      <div class="v3-tint" id="posterTint" aria-hidden="true"></div>
+
+      <!-- Poster slider, clipped to the inner arc. data-tint = colour picked from that poster -->
       <div class="artwork" aria-hidden="true">
         <div class="artwork__fade-x">
           <div class="artwork__slides" id="slides">
-            <img class="artwork__img is-active" src="assets/v3-poster-1.jpg" alt="" />
-            <img class="artwork__img" src="assets/v3-poster-2.jpg" alt="" />
-            <img class="artwork__img" src="assets/v3-poster-3.jpg" alt="" />
+            <img class="artwork__img is-active" src="assets/v3-poster-1.jpg" data-tint="#023640" alt="" />
+            <img class="artwork__img" src="assets/v3-poster-2.jpg" data-tint="#272014" alt="" />
+            <img class="artwork__img" src="assets/v3-poster-3.jpg" data-tint="#12281d" alt="" />
           </div>
         </div>
-        <div class="artwork__progress" id="slideProgress">
-          <span><i></i></span><span><i></i></span><span><i></i></span>
-        </div>
+      </div>
+      <!-- 20% black over the oval + thin light rim on its curve -->
+      <div class="v3-oval" aria-hidden="true"></div>
+      <div class="artwork__progress" id="slideProgress" aria-hidden="true">
+        <span><i></i></span><span><i></i></span><span><i></i></span>
       </div>
 
       <!-- Header -->
