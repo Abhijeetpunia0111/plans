@@ -157,7 +157,6 @@
     syncStrike(o);
     $("v4Per").textContent = o.period === "Yearly" ? "/year" : "/month";
     $("v4Plan").textContent = `${p.name} · ${o.period}`;
-    $("v4CtaPlan").textContent = p.name;
 
     if (animate && anim) {
       gsap.fromTo(opt.querySelector(".v4-opt__tick"), { scale: 0.3, rotate: -45 }, { scale: 1, rotate: 0, duration: 0.55, ease: "back.out(2.6)" });

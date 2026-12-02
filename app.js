@@ -115,16 +115,15 @@
   const payAmount = document.getElementById("payAmount");
   let selected = null;
 
-  // Sticky pay bar (v2): plan line, per-period suffix, CTA plan name, struck price
+  // Sticky pay bar (v2): plan line, per-period suffix, struck price (CTA label is fixed: "Proceed to pay")
   const $ = (id) => document.getElementById(id);
-  const bar = { plan: $("barPlan"), per: $("barPer"), cta: $("ctaPlan"), strike: $("barStrike") };
+  const bar = { plan: $("barPlan"), per: $("barPer"), strike: $("barStrike") };
   function syncBar() {
     if (!bar.plan || !selected) return;
     const p = PLANS.find((x) => x.id === selected.dataset.plan);
     const o = optData(selected);
     bar.plan.textContent = `${p.name} · ${o.period}`;
     bar.per.textContent = o.period === "Yearly" ? "/year" : "/month";
-    bar.cta.textContent = p.name;
     bar.strike.textContent = coupon ? o.price : "";
     bar.strike.hidden = !coupon || payFor(o) === o.price;
   }
