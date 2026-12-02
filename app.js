@@ -115,6 +115,20 @@
   const payAmount = document.getElementById("payAmount");
   let selected = null;
 
+  // Sticky pay bar (v2): plan line, per-period suffix, CTA plan name, struck price
+  const $ = (id) => document.getElementById(id);
+  const bar = { plan: $("barPlan"), per: $("barPer"), cta: $("ctaPlan"), strike: $("barStrike") };
+  function syncBar() {
+    if (!bar.plan || !selected) return;
+    const p = PLANS.find((x) => x.id === selected.dataset.plan);
+    const o = optData(selected);
+    bar.plan.textContent = `${p.name} · ${o.period}`;
+    bar.per.textContent = o.period === "Yearly" ? "/year" : "/month";
+    bar.cta.textContent = p.name;
+    bar.strike.textContent = coupon ? o.price : "";
+    bar.strike.hidden = !coupon || payFor(o) === o.price;
+  }
+
   function setPay(text, animate) {
     // Collapse any in-flight swap so rapid clicks stay clean
     if (hasGsap) gsap.killTweensOf([payAmount, ...payAmount.children]);
@@ -161,6 +175,7 @@
     if (focus) opt.focus();
 
     setPay(payFor(optData(opt)), animate);
+    syncBar();
 
     if (!hasGsap) {
       opts.forEach((o) => {
@@ -305,17 +320,21 @@
     slideTimer = setInterval(() => showSlide(slideIdx + 1), SLIDE_MS);
   }
   // Pause while the tab is hidden so slide and progress bar stay in sync
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearInterval(slideTimer);
-    else { showSlide(slideIdx); startSlider(); }
-  });
-  showSlide(0);
-  startSlider();
+  if (slides.length) { // v2 has no hero slider
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearInterval(slideTimer);
+      else { showSlide(slideIdx); startSlider(); }
+    });
+    showSlide(0);
+    startSlider();
+  }
 
   /* ---------- Coupon popup, confetti, applied banner ---------- */
   // Built here (not in each HTML file) so v1, v2 and v3 behave identically.
+  // v1/v3: "Apply Here" line + green banner. v2: "Apply Coupon" button + status in the pay bar.
   const couponLine = document.querySelector(".coupon");
-  if (couponLine) {
+  const couponBtn = $("couponBtn");
+  if (couponLine || couponBtn) {
     // Confetti library, loaded once on demand
     let confettiReady = null;
     const loadConfetti = () => confettiReady || (confettiReady = new Promise((res) => {
@@ -329,6 +348,8 @@
     loadConfetti();
 
     // Slot keeps the line's layout height; the banner sits centred on it
+    let banner = null;
+    if (couponLine) {
     const slot = document.createElement("div");
     slot.className = "coupon-slot";
     couponLine.replaceWith(slot);
@@ -342,7 +363,8 @@
         <span class="coupon-applied__text"></span>
         <button type="button" class="coupon-applied__remove">Remove</button>
       </div>`);
-    const banner = slot.querySelector(".coupon-applied");
+    banner = slot.querySelector(".coupon-applied");
+    }
 
     // Modal (inside the stage so it scales with the page)
     const listHTML = COUPONS.filter((c) => c.listed).map((c) => `
@@ -424,9 +446,17 @@
         }
       });
       setPay(payFor(optData(selected)), animateIt);
+      syncBar();
     }
 
     function showBanner(on) {
+      if (!banner) { // v2: coupon code + Remove in the bar's plan line
+        $("barCouponCode").textContent = on ? `${coupon.code} applied` : "";
+        $("barCoupon").hidden = !on;
+        couponBtn.textContent = on ? "Change Coupon" : "Apply Coupon";
+        if (on && anim) gsap.fromTo("#barCoupon", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" });
+        return;
+      }
       if (on) {
         banner.querySelector(".coupon-applied__text").textContent = `${coupon.code} applied: ${coupon.label}`;
         banner.hidden = false;
@@ -478,9 +508,10 @@
     }
 
     // Wiring
-    const opener = couponLine.querySelector(".coupon__link") || couponLine;
+    const opener = couponBtn || couponLine.querySelector(".coupon__link") || couponLine;
     opener.addEventListener("click", (e) => { e.preventDefault(); openModal(); });
-    banner.querySelector(".coupon-applied__remove").addEventListener("click", removeCoupon);
+    const remover = banner ? banner.querySelector(".coupon-applied__remove") : $("barCouponRemove");
+    remover.addEventListener("click", removeCoupon);
 
     overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !overlay.hidden) closeModal(); });
@@ -518,10 +549,10 @@
   if (hasGsap && !reduce) {
     plansEl.classList.add("is-entering");
     const tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: () => plansEl.classList.remove("is-entering") });
-    tl.from(".artwork", { opacity: 0, duration: 1.2 }, 0)
+    tl.from(".artwork, .v2-ambient", { opacity: 0, duration: 1.2 }, 0)
       .from("[data-anim='fade'].topbar", { opacity: 0, y: -10, duration: 0.6 }, 0.1)
       .from("[data-anim='rise']", { opacity: 0, y: 18, duration: 0.8, stagger: 0.08 }, 0.15)
       .from(cards, { opacity: 0, y: 40, scale: 0.97, duration: 0.9, stagger: 0.08, clearProps: "transform,opacity" }, 0.3)
-      .from(".bottombar", { opacity: 0, y: 16, duration: 0.7 }, 0.6);
+      .from(".bottombar, .paybar", { opacity: 0, y: 16, duration: 0.7 }, 0.6);
   }
 })();

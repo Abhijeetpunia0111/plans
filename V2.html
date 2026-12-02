@@ -3,30 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Choose your plan</title>
+<title>Choose your plan (v2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="styles-manrope.css" />
+<link rel="stylesheet" href="v4.css" />
+<link rel="stylesheet" href="v2.css?v=7" />
 </head>
 <body>
+  <!-- v2: centred header + centred plan cards + sticky pay bar (bar styles shared with v4) -->
   <div class="viewport">
-    <main class="stage" id="stage">
+    <main class="stage v2" id="stage">
 
-      <!-- Hero artwork (top right) -->
-      <div class="artwork" aria-hidden="true">
-        <div class="artwork__fade-x">
-          <div class="artwork__slides" id="slides">
-            <img class="artwork__img is-active" src="assets/hero-artwork.png" alt="" />
-            <img class="artwork__img" src="assets/hero-2.jpg" alt="" />
-            <img class="artwork__img" src="assets/hero-3.jpg" alt="" />
-          </div>
-        </div>
-        <div class="artwork__progress" id="slideProgress">
-          <span><i></i></span><span><i></i></span><span><i></i></span>
-        </div>
-      </div>
+      <!-- Poster-collage background -->
+      <div class="v2-ambient" aria-hidden="true"></div>
 
       <!-- Header -->
       <header class="topbar" data-anim="fade">
@@ -35,34 +26,39 @@
         </a>
         <img class="logo" src="assets/liv-logo.png" alt="LIV" />
       </header>
+      <p class="v2-account" data-anim="rise">Logged in account: 9983924829</p>
 
-      <!-- Heading -->
       <section class="intro">
         <h1 class="intro__title" data-anim="rise">Unlock Unlimited Entertainment</h1>
         <p class="intro__sub" data-anim="rise">Upgrade Your Subscription Plan</p>
       </section>
 
-      <!-- Plans -->
+      <!-- Plans (rendered by app.js from plans-data.js) -->
       <div class="plans" id="plans" role="radiogroup" aria-label="Subscription plans"></div>
 
-      <!-- Footer bar -->
-      <footer class="bottombar" data-anim="fade">
-        <p class="coupon">Do you have any coupon? <a href="#" class="coupon__link">Apply Here</a></p>
-
-        <button class="pay-btn" id="payBtn" type="button" data-checkout-in="payment-india.html" data-checkout-us="payment-usa.html" data-checkout-ca="payment-canada.html" data-checkout-style="square image">
-          <span class="pay-btn__sheen" aria-hidden="true"></span>
-          <span class="pay-btn__ripple" aria-hidden="true"></span>
-          <span class="pay-btn__label">Pay <span class="pay-btn__amount" id="payAmount"><span>₹499</span></span></span>
-        </button>
-
-        <div class="account">
-          <p class="account__id">Logged in account: 9983924829</p>
-          <p class="account__links">
-            <a href="#">Terms and Condition</a><span>  ·  </span><a href="#">Privacy Policy</a><span>  ·  </span><a href="#">FAQ</a>
-          </p>
+      <!-- Sticky bottom bar -->
+      <footer class="v4-bar paybar">
+        <div class="v4-bar__inner">
+          <div class="v4-bar__pay">
+            <p class="v4-bar__total">To pay: <span class="pay-btn__amount" id="payAmount"><span>₹499</span></span><s class="v4-bar__strike" id="barStrike" hidden></s><span class="v4-bar__per" id="barPer">/month</span></p>
+            <p class="v4-bar__plan"><span id="barPlan">Super Premium · Monthly</span><span id="barCoupon" hidden> · <span class="v4-bar__code" id="barCouponCode"></span> <button type="button" class="v4-bar__remove" id="barCouponRemove">Remove</button></span></p>
+          </div>
+          <div class="v4-bar__actions">
+            <button type="button" class="v4-btn-secondary" id="couponBtn">Apply Coupon</button>
+            <button type="button" class="v4-cta" id="payBtn" data-checkout-in="payment-india.html" data-checkout-us="payment-usa.html" data-checkout-ca="payment-canada.html" data-checkout-style="image">
+              <span class="pay-btn__ripple" aria-hidden="true"></span>
+              <span class="v4-cta__label">Continue with <span id="ctaPlan">Super Premium</span></span>
+              <svg class="v4-cta__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </footer>
     </main>
+    <!-- Fade pinned to the real window top (outside the scaled stage), so the poster
+         never meets the browser bar with a hard edge at any window size -->
+    <div class="v2-topfade" aria-hidden="true"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
