@@ -47,6 +47,10 @@
   // Plan badges (e.g. "Recommended") only render on pages that opt in with <body data-plan-badges>
   const showBadges = document.body.hasAttribute("data-plan-badges");
 
+  // v2 price tiles: "Save X%" chip beside the period, struck original beside the amount
+  const isV2 = stage.classList.contains("v2");
+  const strikeHTML = `<span class="price__strike" hidden></span>`;
+
   const cardHTML = (p) => `
     <div class="plan" data-id="${p.id}">
       <span class="plan__glow" aria-hidden="true"></span>
@@ -71,8 +75,8 @@
           <div class="price" role="radio" aria-checked="false" tabindex="-1" data-plan="${p.id}" data-opt="${i}"
                aria-label="${p.name}, ${o.period}, ${o.price}">
             <div class="price__text">
-              <span class="price__period">${o.period}<span class="price__strike" hidden></span></span>
-              <span class="price__amount"><span class="price__now">${o.price}</span></span>
+              <span class="price__period">${o.period}${isV2 ? `<span class="price__save" hidden></span>` : strikeHTML}</span>
+              <span class="price__amount"><span class="price__now">${o.price}</span>${isV2 ? strikeHTML : ""}</span>
             </div>
             <span class="price__tick">
               <img class="unchecked" src="${A}tick-unchecked.svg" width="16.6851" height="16.6851" alt="" />
@@ -104,11 +108,28 @@
   });
   let coupon = null;
 
-  const discounted = (value, c) => {
+  const discountedValue = (value, c) => {
     let off = value * c.pct;
     if (c.cap) off = Math.min(off, c.cap);
-    return fmt(Math.max(0, value - off));
+    return Math.max(0, value - off);
   };
+  const discounted = (value, c) => fmt(discountedValue(value, c));
+
+  // v2 "Save X%" on Yearly tiles: yearly price vs monthly × 12. Coupons don't change it
+  // (a coupon only adds the struck-through original beside the amount).
+  function syncSave() {
+    if (!isV2) return;
+    opts.forEach((el) => {
+      const p = PLANS.find((x) => x.id === el.dataset.plan);
+      const o = optData(el);
+      const m = p.options.find((x) => x.period === "Monthly");
+      const pct = o.period === "Yearly" && m ? Math.round((1 - o.value / (m.value * 12)) * 100) : 0;
+      const chip = el.querySelector(".price__save");
+      chip.textContent = `Save ${pct}%`;
+      chip.hidden = pct < 1;
+    });
+  }
+  syncSave();
   const payFor = (o) => (coupon ? discounted(o.value, coupon) : o.price);
 
   /* ---------- Selection ---------- */

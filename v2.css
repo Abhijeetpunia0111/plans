@@ -3,7 +3,8 @@
 
 .v2 {
   --bar-h: 92px;
-  --list-w: 1169.5px;          /* 4 cards × 274.377 + 3 × 24 gap: bar lines up with the card row */
+  --card-w: 312px;             /* wider than the shared 274.377px card: room for the "Save X%" chip */
+  --list-w: 1302px;            /* 4 cards × 312 + 3 × 18 gap: bar lines up with the card row */
 }
 
 /* Poster-wall background (Figma 9389:21304 "BG"): tilted 3D poster grid + the frame's dark fade
@@ -16,6 +17,9 @@
   overflow: hidden;
   z-index: 0;                  /* own stacking context, under the page */
   background: #000;
+  /* overflow:hidden alone lets the GPU-composited 3D poster layer bleed ~1px at the edges
+     (bright sliver along the top/left); clip-path clips composited layers reliably */
+  clip-path: inset(1px);
 }
 /* 3D poster layer, built at the Figma size and scaled to the stage height. Centred, because
    app.js widens the stage past 1366px on wide windows; the grid is wide enough to fill the sides. */
@@ -76,34 +80,35 @@
    Figma "Rectangle 10": dark fade rising from the bottom */
 .v2-bg__fade {
   position: absolute;
-  inset: 0;
+  inset: -4px;                 /* a few px past the stage so no poster pixel shows at the edges when scaled */
   z-index: 1;
-  background: linear-gradient(-0.6deg, rgba(10,10,10,0.94) 14.295%, rgba(10,10,10,0.72) 43.335%, rgba(10,10,10,0) 65.146%);
+  will-change: transform;      /* GPU layer like the posters, so both are clipped with the same edge rounding */
+  background:
+    /* soft fade at the top so the posters never meet the browser bar with a hard edge */
+    linear-gradient(180deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.6) 7%, rgba(10,10,10,0) 18%),
+    linear-gradient(-0.6deg, rgba(10,10,10,0.94) 14.295%, rgba(10,10,10,0.72) 43.335%, rgba(10,10,10,0) 65.146%);
 }
 /* Figma "Bg Image": darken blend at 70%. Fills (top → bottom): #0a0a0a @ 80%, then the dark
    vertical gradient. The colour gradient (blue → purple → red) is disabled in Figma, so omitted. */
 .v2-bg__tint {
   position: absolute;
-  inset: 0;
+  inset: -4px;                 /* a few px past the stage so no poster pixel shows at the edges when scaled */
   z-index: 2;
+  will-change: transform;
   mix-blend-mode: darken;
-  opacity: 0.7;
+  opacity: 0.9;                /* Figma: 0.7 — darkened on request */
   background:
     linear-gradient(rgba(10,10,10,0.8), rgba(10,10,10,0.8)),
-    linear-gradient(0deg, #0a0a0a 0%, rgba(10,10,10,0.8) 34.718%, rgba(10,10,10,0.3) 100%);
+    linear-gradient(0deg, #0a0a0a 0%, rgba(10,10,10,0.8) 34.718%, rgba(10,10,10,0.8) 100%);
 }
 
-/* Window-top fade: lives outside the stage, so it is anchored to the viewport edge
-   whatever the stage's scale/position. Ends above the logo (top 49px × scale). */
-.v2-topfade {
+/* Window-edge frame (outside the scaled stage, above it) — see the note in V2.html */
+.v2-edge {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
+  inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: linear-gradient(180deg, #0a0a0a 0%, rgba(10, 10, 10, 0.6) 45%, rgba(10, 10, 10, 0) 100%);
+  box-shadow: inset 0 0 0 2px #0a0a0a;
 }
 
 /* Header: account on the right, level with the logo */
@@ -144,6 +149,20 @@
   justify-content: center;
   align-items: center;
 }
+
+.v2 .plans { gap: 18px; }
+.v2 .plan { width: var(--card-w); }
+
+/* Price tiles: "Save X%" text beside the period; struck original beside the amount */
+.v2 .price__period { display: inline-flex; align-items: center; gap: 5px; height: 13px; line-height: 13px; }
+.v2 .price__save {
+  color: #2fd06f;
+  font-size: 10.196px;
+  line-height: 13px;
+  font-weight: 700;
+}
+.v2 .price__amount { display: inline-flex; align-items: baseline; gap: 6px; }
+.v2 .price__strike { margin-left: 0; font-size: 11.5px; }
 
 /* Cards fully opaque over the poster background (base colours at 100% instead of 60%) */
 .v2 .plan__card {
