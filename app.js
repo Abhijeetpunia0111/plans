@@ -288,7 +288,7 @@
       name: plan.name, period: o.period, price: o.price, pay: payFor(o),
       back: location.pathname.split("/").pop() + location.search,
     });
-    if (payBtn.dataset.checkoutStyle) params.set("style", payBtn.dataset.checkoutStyle); // v2 → square payment pages
+    if (payBtn.dataset.checkoutStyle) params.set("style", payBtn.dataset.checkoutStyle); // v2 → "image left" (photo column on the left), v3 → "image"
     if (coupon) {
       params.set("coupon", coupon.code);
       params.set("offer", `${Math.round(coupon.pct * 100)}% off on ${coupon.method}`);

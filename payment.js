@@ -19,11 +19,13 @@
   /* ---------- Order summary from the URL ---------- */
   const q = new URLSearchParams(location.search);
   // Look of the flow, set by the plan page that opened it (space-separated tokens):
-  //   "square" → no rounded corners (v2) · "image" → photo background (v2, v3)
+  //   "square" → no rounded corners · "image" → photo background (v3)
+  //   "image left" → photo in a 459px column on the left + card section open but gated (v2, Figma 9312:400948)
   //   none     → plain gradient background (v1, Figma 9319:22285)
   const styles = (q.get("style") || "").split(/[\s,]+/);
   if (styles.includes("square")) document.body.classList.add("is-square");
   if (styles.includes("image")) document.body.classList.add("has-image");
+  if (styles.includes("image") && styles.includes("left")) document.body.classList.add("has-left-image");
   const name = q.get("name") || "LIV Premium";
   const yearly = (q.get("period") || "Yearly").toLowerCase() === "yearly";
   const price = q.get("price") || "₹1499";
@@ -470,6 +472,28 @@
       province.value = "";
       province.dispatchEvent(new Event("change"));     // sync the custom trigger
       setLocked(true);
+    }
+
+    /* -- v2 ("image left"): card section starts expanded even while locked; any click or
+          Tab into it sends the user back to the required step (address / province) first -- */
+    if (document.body.classList.contains("has-left-image")) {
+      const card = $("accCardUsa");
+      const cardBody = card.querySelector(".usa-acc__body");
+      if (!card.classList.contains("is-open")) {
+        card.classList.add("is-open");
+        card.querySelector(".usa-acc__head").setAttribute("aria-expanded", "true");
+        cardBody.style.height = "auto";
+      }
+      const guard = (e) => {
+        if (!card.classList.contains("is-locked")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (cardBody.contains(document.activeElement)) document.activeElement.blur();
+        nudgeGate();
+      };
+      cardBody.addEventListener("pointerdown", guard, true);  // mouse / touch: field never gets focus
+      cardBody.addEventListener("focusin", guard, true);      // keyboard Tab into the form
+      cardBody.addEventListener("click", guard, true);        // e.g. Pay button activated by keyboard
     }
 
     /* -- card form: formatting, brand detection, validation -- */

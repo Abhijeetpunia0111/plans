@@ -6,47 +6,91 @@
   --list-w: 1169.5px;          /* 4 cards × 274.377 + 3 × 24 gap: bar lines up with the card row */
 }
 
-/* Poster-collage background (Figma 9375:21231 "image 195"): 680px tall, full width,
-   70% #0a0a0a tint (Figma: 60%, darkened on request), faded to the page colour top and bottom.
-   Fades are opaque overlays, not a mask: Chrome doesn't reliably apply a parent mask to the
-   animating (GPU-composited) image layer, which let the image leak at the top edge. */
+/* Poster-wall background (Figma 9389:21304 "BG"): tilted 3D poster grid + the frame's dark fade
+   and colour tint. Built at the Figma size (1920×1080) and scaled to the 1366×768 stage.
+   The grid holds the poster set twice and slides up one set (5 rows × 417.716px) per loop. */
 .v2-ambient {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 680px;
+  inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 0;                  /* own stacking context: keeps ::before/::after z-indexes inside it, under the page */
+  z-index: 0;                  /* own stacking context, under the page */
+  background: #000;
 }
-/* Image layer: oversized so it can drift without showing an edge */
-.v2-ambient::before {
-  content: "";
+/* 3D poster layer, built at the Figma size and scaled to the stage height. Centred, because
+   app.js widens the stage past 1366px on wide windows; the grid is wide enough to fill the sides. */
+.v2-bg {
   position: absolute;
-  inset: -8%;
-  z-index: 0;
-  background: url("assets/v2-bg.png") center / cover no-repeat;
-  animation: v2-drift 60s ease-in-out infinite alternate;
+  left: 50%;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform: translateX(-50%) scale(0.711458);  /* 768 / 1080 */
+  transform-origin: 50% 0;
+}
+.v2-bg__wrap {
+  position: absolute;
+  left: calc(50% + 121.1px);
+  top: -891px;
+  width: 3272.205px;
+  height: 2923.078px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+.v2-bg__rot { flex: none; transform: rotate(22.07deg); transform-style: preserve-3d; }
+.v2-bg__plane {
+  width: 2695.104px;
+  height: 2061.422px;
+  transform: translateZ(91.155px) rotateX(-40.719deg) rotateY(18.989deg) rotateZ(16.104deg);
+  transform-style: preserve-3d;
+}
+.v2-bg__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 20px;
+  width: 2695.104px;
+  animation: v2-posters-up 70s linear infinite;
   will-change: transform;
 }
-/* Tint + top/bottom fades, still, above the image. Oversized by 6px on every side and
-   solid #0a0a0a at both edges, so no image pixel can show past it at any scale. */
-.v2-ambient::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  z-index: 1;
-  background:
-    linear-gradient(180deg, #0a0a0a 0%, #0a0a0a 2%, rgba(10,10,10,0.6) 12%, rgba(10,10,10,0) 30%),
-    linear-gradient(0deg, #0a0a0a 0%, #0a0a0a 8%, rgba(10,10,10,0.55) 30%, rgba(10,10,10,0) 58%),
-    rgba(10, 10, 10, 0.7);
+@keyframes v2-posters-up {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -2088.58px, 0); }   /* 5 × (397.716 + 20) */
 }
-/* Slow pan + gentle zoom, back and forth forever (alternate = no jump at the loop) */
-@keyframes v2-drift {
-  0%   { transform: translate3d(-3%, 1.5%, 0) scale(1); }
-  50%  { transform: translate3d(0, -1.5%, 0) scale(1.05); }
-  100% { transform: translate3d(3%, 1%, 0) scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .v2-bg__grid { animation: none; } }
+.v2-bg__card {
+  flex-shrink: 0;
+  width: 276.579px;
+  height: 397.716px;
+  border-radius: 15.674px;
+  overflow: hidden;
+  background: #111;
+}
+.v2-bg__card.is-wide { width: 279.006px; }
+.v2-bg__card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Overlays sit outside the scaled layer and fill the whole (possibly widened) stage.
+   Figma "Rectangle 10": dark fade rising from the bottom */
+.v2-bg__fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(-0.6deg, rgba(10,10,10,0.94) 14.295%, rgba(10,10,10,0.72) 43.335%, rgba(10,10,10,0) 65.146%);
+}
+/* Figma "Bg Image": darken blend at 70%. Fills (top → bottom): #0a0a0a @ 80%, then the dark
+   vertical gradient. The colour gradient (blue → purple → red) is disabled in Figma, so omitted. */
+.v2-bg__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  mix-blend-mode: darken;
+  opacity: 0.7;
+  background:
+    linear-gradient(rgba(10,10,10,0.8), rgba(10,10,10,0.8)),
+    linear-gradient(0deg, #0a0a0a 0%, rgba(10,10,10,0.8) 34.718%, rgba(10,10,10,0.3) 100%);
 }
 
 /* Window-top fade: lives outside the stage, so it is anchored to the viewport edge

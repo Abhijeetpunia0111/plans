@@ -784,3 +784,85 @@ body.has-image .pay-bg-grad { display: none; }
 .dd__opt[aria-selected="true"] { color: #fff; font-weight: 500; }
 .dd__tick { flex: none; opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 300ms var(--ease-spring); }
 .dd__opt[aria-selected="true"] .dd__tick { opacity: 1; transform: none; }
+
+/* ==========================================================
+   v2 look — "image left" (Figma: Sony liv web V1 › usa 9312:400948)
+   Photo in a 459px column on the left ("Frame 2147259416" › "image 193"),
+   plain dark gradient on the right, translucent fields over the photo.
+   ========================================================== */
+.pay-bg-shade { display: none; }
+
+.has-left-image .pay-bg {
+  left: 0;
+  right: auto;
+  width: 459px;
+  height: 768px;
+  object-fit: cover;
+  object-position: 32% 50%;          /* blue → red band of the artwork, as in the frame */
+  opacity: 1;
+}
+/* Darkens the top (behind back arrow + plan name) and the far left, keeps the colour in the middle */
+.has-left-image .pay-bg-shade {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 459px;
+  height: 768px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10,10,10,0.82) 0%, rgba(10,10,10,0.45) 22%, rgba(10,10,10,0) 48%),
+    linear-gradient(90deg, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0) 40%),
+    rgba(10,10,10,0.12);
+}
+/* Right side: the plain gradient (v1 look) fills everything right of the photo */
+.has-left-image .pay-bg-grad {
+  display: block;
+  left: 459px;
+  right: 0;
+  width: auto;
+}
+.has-left-image .pay-glow { display: none; }
+
+/* Fields + Cancel over the photo: dark glass */
+.has-left-image .summary .field {
+  border-color: rgba(255,255,255,0.16);
+  background: rgba(10,10,10,0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.has-left-image .summary .field:focus-within { border-color: #fff; }
+.has-left-image .summary .field.is-invalid { border-color: #e5484d; }
+.has-left-image .summary .field__label { color: #c9c9c9; }
+.has-left-image .summary .field__input::placeholder { color: #8a8a94; }
+.has-left-image .summary .btn-ghost {
+  background: rgba(255,255,255,0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.has-left-image .summary .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+.has-left-image .zip-info { color: #e2e2e2; }
+.has-left-image .safety { color: rgba(255,255,255,0.55); }
+
+/* Card section open while the address is missing: visible but clearly not usable yet */
+.has-left-image .usa-acc.is-locked .usa-acc__body { opacity: 0.6; cursor: not-allowed; }
+.has-left-image .usa-acc.is-locked .usa-acc__body * { cursor: not-allowed; }
+
+/* v2: payment-method containers (card, PayPal, UPI, netbanking, wallets, offers) get a solid fill */
+.has-left-image .panel { background: #1f1f1f; }
+
+/* Browser autofill (picking a saved suggestion) must not paint the field white:
+   keep our transparent background + white text. The huge transition delay stops
+   Chrome's autofill background from ever being shown. */
+.field__input:-webkit-autofill,
+.field__input:-webkit-autofill:hover,
+.field__input:-webkit-autofill:focus,
+.field__input:autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+  font: 500 14px/normal "Inter", system-ui, sans-serif;
+}
+.field__input--sm:-webkit-autofill { font-size: 12px; line-height: 18px; }
