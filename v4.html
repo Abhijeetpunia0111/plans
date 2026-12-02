@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Choose your plan (v4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="v4.css" />
+</head>
+<body>
+  <!-- v4: stacked plan rows (layout inspired by a stacked-rows upgrade screen), LIV colours + components -->
+  <div class="viewport">
+    <main class="stage v4" id="stage">
+
+      <!-- Poster strip, drifting slowly behind the header -->
+      <div class="v4-posters" aria-hidden="true">
+        <div class="v4-posters__track" id="posterTrack">
+          <img src="assets/hero-artwork.png" alt="" />
+          <img src="assets/v3-poster-1.jpg" alt="" />
+          <img src="assets/hero-2.jpg" alt="" />
+          <img src="assets/v3-poster-2.jpg" alt="" />
+          <img src="assets/hero-3.jpg" alt="" />
+          <img src="assets/v3-poster-3.jpg" alt="" />
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="topbar" data-anim="fade">
+        <a class="icon-btn" href="index.html" aria-label="Back to all versions">
+          <img src="assets/back-arrow.svg" width="24" height="24" alt="" />
+        </a>
+        <img class="logo" src="assets/liv-logo.png" alt="LIV" />
+      </header>
+      <p class="v4-account" data-anim="fade">Logged in account: 9983924829</p>
+
+      <section class="v4-intro">
+        <h1 class="intro__title" data-anim="rise">Unlock Unlimited Entertainment</h1>
+        <p class="v4-intro__sub" data-anim="rise">Upgrade Your Subscription Plan</p>
+      </section>
+
+      <!-- Plan rows (rendered by v4.js from plans-data.js) -->
+      <div class="v4-list" id="planList" role="radiogroup" aria-label="Subscription plans and billing period"></div>
+
+      <!-- Sticky bottom bar -->
+      <footer class="v4-bar" data-anim="fade">
+        <div class="v4-bar__inner">
+          <div class="v4-bar__pay">
+            <p class="v4-bar__total">To pay: <span id="v4Pay">₹499</span><s class="v4-bar__strike" id="v4Strike" hidden></s><span class="v4-bar__per" id="v4Per">/month</span></p>
+            <p class="v4-bar__plan"><span id="v4Plan">Super Premium · Monthly</span><span class="v4-bar__coupon" id="v4CouponState" hidden> · <span class="v4-bar__code" id="v4CouponCode"></span> <button type="button" class="v4-bar__remove" id="v4CouponRemove">Remove</button></span></p>
+          </div>
+          <div class="v4-bar__actions">
+          <button type="button" class="v4-btn-secondary" id="v4Coupon">Apply Coupon</button>
+          <button type="button" class="v4-cta" id="v4Cta">
+            <span class="v4-cta__label">Continue with <span id="v4CtaPlan">Super Premium</span></span>
+            <svg class="v4-cta__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="plans-data.js"></script>
+  <script src="v4.js"></script>
+</body>
+</html>

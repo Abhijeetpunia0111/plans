@@ -1,0 +1,331 @@
+/* v4 — stacked plan rows + sticky pay bar. Loaded after styles.css (base, topbar, logo, title). */
+
+.v4 {
+  --list-w: 1040px;
+  --bar-h: 92px;
+  -webkit-user-select: none;
+          user-select: none;
+}
+
+/* ---------- Poster strip ---------- */
+.v4-posters {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 190px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.55) 55%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.55) 55%, transparent 100%);
+}
+.v4-posters__track {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  display: flex;
+  gap: 12px;
+  will-change: transform;
+}
+.v4-posters__track img {
+  flex: none;
+  width: 290px;
+  height: 120px;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: 10px;
+  filter: saturate(0.85);
+}
+/* Darken behind the back arrow / logo and the account text */
+.v4-posters::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10,10,10,0.9) 0%, transparent 22%, transparent 78%, rgba(10,10,10,0.9) 100%);
+}
+
+/* ---------- Header ---------- */
+.v4 .topbar { top: 40px; z-index: 2; }
+.v4-account {
+  position: absolute;
+  top: 48px;
+  right: 48px;
+  z-index: 2;
+  color: #c6c6c6;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.v4-intro {
+  position: absolute;
+  left: 50%;
+  top: 128px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 2;
+}
+.v4-intro .intro__title { font-size: 28px; line-height: 38px; }
+.v4-intro__sub {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--sub-text);
+}
+
+/* ---------- Plan list (scrolls between header and bar) ---------- */
+.v4-list {
+  position: absolute;
+  left: 50%;
+  top: 206px;
+  bottom: var(--bar-h);
+  width: calc(var(--list-w) + 24px);
+  transform: translateX(-50%);
+  padding: 18px 12px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+}
+.v4-list::-webkit-scrollbar { display: none; }
+
+/* Per-plan accent colours (same values as v1–v3) */
+.v4-plan                    { --accent-border: var(--purple-border); --accent-tag: var(--purple-tag); --accent-bg: #34084d; }
+.v4-plan[data-id="liv"]     { --accent-border: #2f6fd0; --accent-tag: #6cb2ef; --accent-bg: #0c2a50; }
+.v4-plan[data-id="crunchy"] { --accent-border: #c0652e; --accent-tag: #eea06f; --accent-bg: #4a240f; }
+.v4-plan[data-id="mobile"]  { --accent-border: #2e969c; --accent-tag: #6cb5c0; --accent-bg: #0a383c; }
+
+/* Wrapper = row + the price-breakdown strip that opens under the selected row */
+.v4-plan {
+  flex: none;
+  border-radius: 16px;
+  border: 1.39px solid var(--neutral-50);
+  background: rgba(20,20,20,0.6);
+  transition: border-color var(--dur) var(--ease-out);
+}
+.v4-plan:hover { border-color: #444; }
+.v4-plan.is-selected { border-color: rgba(255,255,255,0.12); }
+
+.v4-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 26px 28px 26px 32px;
+  border-radius: 15px;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(30,30,30,0.6), rgba(37,37,37,0.6));
+  outline: 1.39px solid transparent;
+  outline-offset: -1.39px;
+  transition: outline-color var(--dur) var(--ease-out);
+}
+.v4-plan.is-selected .v4-row { outline-color: var(--accent-border); }
+
+/* Accent wash, only on the selected plan */
+.v4-row__bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(27,27,31,0.4) 10%, var(--accent-bg) 95%);
+  opacity: 0;
+  transition: opacity 560ms var(--ease-out);
+  pointer-events: none;
+}
+.v4-plan.is-selected .v4-row__bg { opacity: 1; }
+/* Cursor light */
+.v4-row__spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 60%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+.v4-row:hover .v4-row__spot { opacity: 1; }
+
+.v4-row__info { position: relative; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.v4-row__head { display: flex; align-items: baseline; gap: 12px; }
+.v4-row__name { font-size: 22px; line-height: 28px; font-weight: 600; white-space: nowrap; }
+.v4-row__tag {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--sub-text);
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease-out);
+}
+.v4-plan.is-selected .v4-row__tag { color: var(--accent-tag); }
+
+/* Features: icon above a short label, in a row */
+.v4-feats { list-style: none; display: flex; gap: 22px; }
+.v4-feat { width: 92px; display: flex; flex-direction: column; gap: 8px; }
+.v4-feat__icon { position: relative; width: 24px; height: 24px; display: grid; place-items: center; }
+.v4-feat__icon img { grid-area: 1 / 1; display: block; transition: opacity var(--dur) var(--ease-out); transition-delay: calc(var(--i, 0) * 35ms); }
+.v4-feat__icon .lit { opacity: 0; }
+.v4-feat__icon .lit--filter { filter: brightness(1.45); }
+.v4-plan.is-selected .v4-feat__icon .lit { opacity: 1; }
+.v4-plan.is-selected .v4-feat__icon .base { opacity: 0; }
+.v4-feat__text {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--sub-text);
+  transition: color var(--dur) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+.v4-plan.is-selected .v4-feat__text { color: var(--white); }
+
+/* Billing-period tiles */
+.v4-opts { position: relative; display: flex; gap: 14px; flex: none; }
+.v4-opt {
+  position: relative;
+  width: 176px;
+  height: 112px;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(254,254,254,0.1);
+  background: rgba(254,254,254,0.04);
+  text-align: center;
+  outline: none;
+  transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+.v4-opt:hover { border-color: rgba(254,254,254,0.24); }
+.v4-opt:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,0.6); }
+.v4-opt.is-selected { border: 2px solid #fefefe; background: rgba(254,254,254,0.1); }
+.v4-opt__period {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+}
+.v4-opt.is-selected .v4-opt__period { color: #fff; }
+.v4-opt__price { font-size: 24px; line-height: 30px; font-weight: 600; white-space: nowrap; }
+.v4-opt__sub { font-size: 12px; line-height: 16px; color: var(--sub-text); white-space: nowrap; }
+.v4-opt__save { color: #1bb257; font-weight: 600; }
+.v4-opt__tick { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px; }
+.v4-opt__tick img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* tick-checked.svg cuts the check out of the circle; it sits on the tile corner, so give the
+   cut-out a solid backing or the tile border/radius shows through it */
+.v4-opt__tick::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  opacity: 0;
+}
+.v4-opt.is-selected .v4-opt__tick::before { opacity: 1; }
+.v4-opt__tick { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); }
+.v4-opt__tick .checked { opacity: 0; }
+.v4-opt__tick .unchecked { display: none; }
+.v4-opt.is-selected .v4-opt__tick .checked { opacity: 1; }
+
+/* Price breakdown strip — opens under the selected row */
+.v4-note {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms var(--ease-out);
+}
+.v4-plan.is-selected .v4-note { grid-template-rows: 1fr; }
+.v4-note__inner { overflow: hidden; }
+.v4-note__text {
+  padding: 14px 24px 15px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: #d9d9d9;
+}
+.v4-note__text b { color: #fff; font-weight: 600; }
+.v4-note__text .v4-opt__save { color: #1bb257; }
+
+/* ---------- Bottom bar ---------- */
+.v4-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bar-h);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  background: rgba(16,16,16,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 3;
+}
+.v4-bar__inner {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: var(--list-w);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v4-bar__total { font-size: 22px; line-height: 28px; font-weight: 600; white-space: nowrap; }
+.v4-bar__total #v4Pay { display: inline-block; }
+.v4-bar__per { font-size: 16px; font-weight: 500; color: var(--sub-text); }
+.v4-bar__plan { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--sub-text); }
+
+.v4-cta {
+  height: 52px;
+  padding: 0 24px 0 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff, #d6d6d6);
+  color: #000;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 4px rgba(0,0,0,0.25);
+  transition: box-shadow 400ms var(--ease-out);
+}
+.v4-cta:hover { box-shadow: 0 10px 28px rgba(255,255,255,0.12), 0 4px 4px rgba(0,0,0,0.25); }
+.v4-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.v4-cta__chev { transition: transform 300ms var(--ease-out); }
+.v4-cta:hover .v4-cta__chev { transform: translateX(3px); }
+
+/* Secondary button next to Continue — Figma 9323:458960 (Secondary Button / Small) */
+.v4-bar__actions { display: flex; align-items: center; gap: 16px; }
+.v4-btn-secondary {
+  height: 52px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.1);
+  box-shadow: 0 4px 4px rgba(0,0,0,0.25);
+  color: #fff;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 250ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.v4-btn-secondary:hover { background: rgba(255,255,255,0.14); }
+.v4-btn-secondary:active { transform: scale(0.97); }
+.v4-btn-secondary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Coupon applied: struck original price on tiles + bar, green status line */
+.v4-opt__price { display: inline-flex; align-items: baseline; gap: 6px; }
+.v4-opt__was { font-size: 13px; font-weight: 500; color: #727272; }
+.v4-bar__strike { margin-left: 8px; font-size: 16px; font-weight: 500; color: #727272; }
+.v4-bar__code { color: #1bb257; font-weight: 500; }
+.v4-bar__remove { font-size: 12px; color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.v4-bar__remove:hover { opacity: 0.8; }

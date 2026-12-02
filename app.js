@@ -2,60 +2,9 @@
 (() => {
   const A = "assets/";
 
-  // Icon assets at their native Figma sizes. `lit` is the selected-state variant;
-  // where Figma ships none, the base icon is brightened with a CSS filter instead.
-  const ICONS = {
-    devices: { base: "devices.svg", lit: "devices-white.svg", w: 18.539, h: 18.539 },
-    adfree:  { base: "adfree-white.svg", lit: "adfree-white.svg", w: 18.539, h: 18.539 },
-    ad:      { base: "ad.svg", w: 18.539, h: 18.539 },
-    k4:      { base: "4k.svg", lit: "4k-white.svg", w: 18.9279, h: 14.0514 },
-    dolby:   { base: "dolby.svg", lit: "dolby-white.svg", w: 20.3929, h: 20.3929 },
-    login:   { base: "login.svg", lit: "login-white.svg", w: 18.539, h: 18.539 },
-    hd:      { base: "hd-video.svg", w: 17.612, h: 13.5818 },
-    volume:  { base: "volume-up.svg", w: 20.3929, h: 20.3929 },
-    mobile:  { base: "mobile.svg", w: 18.539, h: 18.539 },
-  };
+  // Plans, icons, countries and prices live in plans-data.js (shared with v4)
+  const { ICONS, PLANS, COUNTRIES, PRICES } = window.PLAN_DATA;
 
-  const PLANS = [
-    {
-      id: "super", name: "Super Premium", tag: "Ad free + Liv Premium",
-      features: [["devices", "Watch on 2 Devices"], ["adfree", "No Ads (Except Live)"], ["k4", "Upto 4K (UHD)"], ["dolby", "Dolby Atmos"], ["login", "Login on 5 Devices"]],
-      period: "Monthly",
-    },
-    {
-      id: "liv", name: "LIV Premium", tag: "Best for Sports lovers",
-      features: [["devices", "Watch on 2 Devices"], ["ad", "With Ads"], ["k4", "Upto 4K (UHD)"], ["dolby", "Dolby Atmos"], ["login", "Login on 5 Devices"]],
-      period: "Yearly",
-    },
-    {
-      id: "crunchy", name: "Crunchyroll Fan", tag: "For access to Anime content",
-      features: [["devices", "Watch on 1 Devices"], ["ad", "With Ads"], ["hd", "720p"], ["volume", "Stereo"], ["login", "Login on 5 devices"]],
-      period: "Monthly",
-    },
-    {
-      id: "mobile", name: "Mobile Only", tag: "Stream On-the-Go",
-      features: [["mobile", "Watch on 1 Device"], ["ad", "With Ads"], ["hd", "720p"], ["volume", "Stereo 2.1"], ["login", "Login on 1 Device"]],
-      period: "Monthly",
-    },
-  ];
-
-  /* ---------- Country / currency ----------
-     Picked on the main page (index.html) and passed as ?country=in|us|ca;
-     also remembered in localStorage so a version opened directly keeps it. */
-  const COUNTRIES = {
-    IN: { name: "India",  sym: "₹",  dec: 0 },
-    US: { name: "USA",    sym: "$",  dec: 2 },
-    CA: { name: "Canada", sym: "C$", dec: 2 },
-  };
-  // Monthly / Yearly price per plan (Crunchyroll is monthly only)
-  const PRICES = {
-    IN: { super: { Monthly: 499,  Yearly: 1999 },  liv: { Monthly: 399,  Yearly: 1499 },
-          crunchy: { Monthly: 99 },                mobile: { Monthly: 149,  Yearly: 699 } },
-    US: { super: { Monthly: 7.99, Yearly: 79.99 }, liv: { Monthly: 5.99, Yearly: 49.99 },
-          crunchy: { Monthly: 2.99 },              mobile: { Monthly: 2.49, Yearly: 19.99 } },
-    CA: { super: { Monthly: 9.99, Yearly: 99.99 }, liv: { Monthly: 7.99, Yearly: 64.99 },
-          crunchy: { Monthly: 3.99 },              mobile: { Monthly: 3.49, Yearly: 27.99 } },
-  };
   const COUNTRY = (() => {
     const q = (new URLSearchParams(location.search).get("country") || "").toUpperCase();
     let saved = null;
@@ -138,13 +87,8 @@
 
   /* ---------- Coupons: data + price maths ---------- */
   // pct = discount fraction; max = cap in ₹ (applies to ₹ prices only)
-  const COUPONS = [
-    { code: "PAYTM200", sub: "Pay with Paytm UPI | Valid till 24 April, 2026",
-      logo: "coupon-paytm.svg", method: "Paytm UPI", pct: 0.2, max: { IN: 200, US: 3, CA: 4 }, listed: true },
-    { code: "GPAY100", sub: "Pay with Paytm UPI | Valid till 22 April, 2026",
-      logo: "coupon-gpay.png", method: "Google Pay", pct: 0.1, max: { IN: 100, US: 1.5, CA: 2 }, listed: true },
-    { code: "BHIM10", method: "BHIM UPI", pct: 0.1, label: "10% Discount" }, // typed-in code
-  ];
+  // Coupon list lives in plans-data.js (shared with v4); copies so per-country fields stay local
+  const COUPONS = window.PLAN_DATA.COUPONS.map((c) => ({ ...c }));
   // Cap + copy in the selected currency
   COUPONS.forEach((c) => {
     if (!c.max) return;

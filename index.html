@@ -9,112 +9,100 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0a0a0a;
-    --sub: #acacac;
-    --line: #2a2a2a;
+    --bg: #0b0b0c;
+    --surface: #131315;
+    --surface-2: #1a1a1d;
+    --text: #ededee;
+    --sub: #a1a1a6;
+    --muted: #6e6e74;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.16);
+    --focus: #a66be0;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { min-height: 100%; background: var(--bg); color: #fff; font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 56px 40px 64px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 48px 40px 64px; }
 
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 48px; }
-  header img { width: 44px; height: 27.5px; display: block; }
+  header { display: flex; align-items: center; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  header img { width: 40px; height: 25px; display: block; }
   header span { color: var(--sub); font-size: 14px; }
+  header .divider { width: 1px; height: 16px; background: var(--line-strong); }
 
-  h1 {
-    font-size: 32px; line-height: 44px; font-weight: 600;
-    background: linear-gradient(180deg, #f6e3e7 24.85%, #9c8868 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .lede { margin-top: 8px; color: var(--sub); font-size: 16px; line-height: 24px; }
+  .title-row { margin-top: 48px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  h1 { font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
+  .lede { margin-top: 8px; max-width: 560px; color: var(--sub); font-size: 15px; line-height: 24px; }
 
-  .grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .grid { margin-top: 32px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .title-row { flex-direction: column; align-items: flex-start; } }
 
   .version {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    background: linear-gradient(180deg, rgba(30,30,30,0.6), rgba(22,22,22,0.6));
-    transition: transform 500ms var(--ease), border-color 400ms var(--ease), box-shadow 500ms var(--ease);
+    display: block; text-decoration: none; color: inherit;
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: var(--surface);
+    transition: border-color 200ms var(--ease), background-color 200ms var(--ease), transform 150ms var(--ease);
   }
-  .version:hover,
-  .version:focus-visible {
-    transform: translateY(-4px);
-    border-color: #8f43c4;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.5);
-    outline: none;
-  }
-  .version:active { transform: translateY(-2px) scale(0.985); transition-duration: 150ms; }
+  .version:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  .version:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .version:active { transform: scale(0.99); }
 
-  /* Live preview: the real page, shrunk. It fits itself to the frame. */
-  .preview { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
-  .preview iframe {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    border: 0; pointer-events: none;
-  }
-  .preview::after {           /* light sheen on hover */
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.08) 50%, transparent 65%);
-    transform: translateX(-100%);
-  }
-  .version:hover .preview::after { transition: transform 900ms var(--ease); transform: translateX(100%); }
+  /* Live preview: the real page, shrunk. */
+  .preview { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 
-  .meta { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
-  .meta__top { display: flex; align-items: center; justify-content: space-between; }
-  .tag { font-size: 12px; font-weight: 600; color: #af79d3; }
-  .open { font-size: 13px; color: var(--sub); transition: color 300ms, transform 400ms var(--ease); }
-  .version:hover .open { color: #fff; transform: translateX(3px); }
-  .meta h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
-  .meta p { font-size: 13px; line-height: 20px; color: var(--sub); }
+  .meta { padding: 16px 20px 20px; }
+  .meta__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .slate { font: 400 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .slate b { font-weight: 500; color: var(--sub); }
+  .open { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); transition: color 200ms var(--ease); }
+  .open svg { transition: transform 200ms var(--ease); }
+  .version:hover .open { color: var(--text); }
+  .version:hover .open svg { transform: translate(1px, -1px); }
+  .meta h2 { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .meta p { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--sub); }
 
-  /* ---------- Title row + country picker ---------- */
-  .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-
-  .country { position: relative; flex: none; margin-top: 2px; }
+  /* ---------- Country picker ---------- */
+  .country { position: relative; flex: none; display: flex; align-items: center; gap: 12px; }
+  .country__hint { font-size: 13px; color: var(--muted); }
   .country__btn {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    min-width: 136px; height: 46px; padding: 0 14px 0 16px;
-    border-radius: 8px; border: 1px solid transparent;
-    background: rgba(255,255,255,0.07);
-    color: #fff; font: 500 16px/1 "Inter", system-ui, sans-serif; cursor: pointer;
-    transition: background-color 250ms, border-color 250ms, transform 200ms var(--ease);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-width: 128px; height: 40px; padding: 0 12px 0 14px;
+    border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text); font: 500 14px/1 "Inter", system-ui, sans-serif; cursor: pointer;
+    transition: background-color 200ms var(--ease), border-color 200ms var(--ease), transform 150ms var(--ease);
   }
-  .country__btn:hover { background: rgba(255,255,255,0.1); }
-  .country__btn:active { transform: scale(0.97); }
-  .country__btn:focus-visible { outline: none; border-color: #8f43c4; }
-  .country__chev { transition: transform 350ms var(--ease); flex: none; }
+  .country__btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
+  .country__btn:active { transform: scale(0.98); }
+  .country__btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .country__chev { color: var(--sub); transition: transform 200ms var(--ease); flex: none; }
   .country.is-open .country__chev { transform: rotate(180deg); }
 
   .country__list {
     position: absolute; right: 0; top: calc(100% + 8px); z-index: 10;
-    min-width: 100%; padding: 6px; list-style: none;
-    border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(24,24,24,0.98);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
-    opacity: 0; transform: translateY(-6px) scale(0.97); transform-origin: top right;
+    min-width: 168px; padding: 4px; list-style: none;
+    border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    opacity: 0; transform: translateY(-4px); transform-origin: top right;
     pointer-events: none; visibility: hidden;
-    transition: opacity 220ms var(--ease), transform 300ms var(--ease), visibility 0s linear 300ms;
+    transition: opacity 160ms var(--ease), transform 200ms var(--ease), visibility 0s linear 200ms;
   }
   .country.is-open .country__list {
     opacity: 1; transform: none; pointer-events: auto; visibility: visible;
-    transition: opacity 220ms var(--ease), transform 300ms var(--ease), visibility 0s;
+    transition: opacity 160ms var(--ease), transform 200ms var(--ease), visibility 0s;
   }
   .country__opt {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 10px 10px 10px 12px; border-radius: 6px;
-    font-size: 15px; line-height: 20px; color: var(--sub); cursor: pointer; white-space: nowrap;
-    transition: background-color 180ms, color 180ms;
+    height: 36px; padding: 0 8px 0 12px; border-radius: 8px;
+    font-size: 14px; color: var(--sub); cursor: pointer; white-space: nowrap;
+    transition: background-color 150ms, color 150ms;
   }
-  .country__opt small { color: #777; font-size: 13px; margin-left: 6px; }
-  .country__opt.is-active, .country__opt:hover { background: rgba(255,255,255,0.07); color: #fff; }
-  .country__opt[aria-selected="true"] { color: #fff; }
-  .country__tick { opacity: 0; flex: none; color: #af79d3; }
+  .country__opt small { color: var(--muted); font: 12px ui-monospace, Menlo, Consolas, monospace; margin-left: 8px; }
+  .country__opt.is-active { background: rgba(255,255,255,0.06); color: var(--text); }
+  .country__opt[aria-selected="true"] { color: var(--text); }
+  .country__tick { opacity: 0; flex: none; color: var(--text); }
   .country__opt[aria-selected="true"] .country__tick { opacity: 1; }
 </style>
 </head>
@@ -122,27 +110,29 @@
   <main class="wrap">
     <header>
       <img src="assets/liv-logo.png" alt="LIV" />
+      <span class="divider" aria-hidden="true"></span>
       <span>Subscription plan page</span>
     </header>
 
     <div class="title-row">
       <div>
-        <h1>Pick a version</h1>
-        <p class="lede">Three takes on the plan selection page. Previews are live; click one to open it full screen.</p>
+        <h1>Four versions of the plan page</h1>
+        <p class="lede">Each preview runs the real page. Open one to review it full screen.</p>
       </div>
 
-      <!-- Country: sets plan prices + currency in all three versions -->
+      <!-- Country: sets plan prices + currency in every version -->
       <div class="country" id="country">
+        <span class="country__hint">Prices for</span>
         <button type="button" class="country__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country">
           <span class="country__label">India</span>
           <svg class="country__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
         <ul class="country__list" role="listbox" tabindex="-1" aria-label="Country">
-          <li class="country__opt" role="option" data-code="US"><span>USA<small>$</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
-          <li class="country__opt" role="option" data-code="CA"><span>Canada<small>C$</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
-          <li class="country__opt" role="option" data-code="IN"><span>India<small>₹</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="US"><span>USA<small>USD</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="CA"><span>Canada<small>CAD</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="IN"><span>India<small>INR</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
         </ul>
       </div>
     </div>
@@ -151,29 +141,39 @@
       <a class="version" href="v1.html">
         <div class="preview"><iframe src="v1.html" title="Version 1 preview" loading="lazy" tabindex="-1"></iframe></div>
         <div class="meta">
-          <div class="meta__top"><span class="tag">V1</span><span class="open">Open →</span></div>
+          <div class="meta__top"><span class="slate"><b>V1</b> · v1.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
           <h2>Original Figma layout</h2>
-          <p>Hero artwork top right, plan cards in a row, Inter type.</p>
+          <p>Hero artwork top right, plan cards in a row, Inter type</p>
         </div>
       </a>
 
       <a class="version" href="V2.html">
         <div class="preview"><iframe src="V2.html" title="Version 2 preview" loading="lazy" tabindex="-1"></iframe></div>
         <div class="meta">
-          <div class="meta__top"><span class="tag">V2</span><span class="open">Open →</span></div>
-          <h2>Manrope + square corners</h2>
-          <p>Same layout with Manrope and Instrument Sans type and no rounded corners.</p>
+          <div class="meta__top"><span class="slate"><b>V2</b> · V2.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <h2>Manrope, square corners</h2>
+          <p>Same layout set in Manrope and Instrument Sans, with no rounded corners</p>
         </div>
       </a>
 
       <a class="version" href="v3.html">
         <div class="preview"><iframe src="v3.html" title="Version 3 preview" loading="lazy" tabindex="-1"></iframe></div>
         <div class="meta">
-          <div class="meta__top"><span class="tag">V3</span><span class="open">Open →</span></div>
+          <div class="meta__top"><span class="slate"><b>V3</b> · v3.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
           <h2>Poster panel</h2>
-          <p>Curved poster slider with colour from each poster, scrolling plan cards.</p>
+          <p>Curved poster slider that takes its colour from each poster, with scrolling plan cards</p>
         </div>
       </a>
+
+      <a class="version" href="v4.html">
+        <div class="preview"><iframe src="v4.html" title="Version 4 preview" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="meta">
+          <div class="meta__top"><span class="slate"><b>V4</b> · v4.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <h2>Stacked plan rows</h2>
+          <p>Full-width plan rows with billing tiles, a price breakdown and a sticky pay bar</p>
+        </div>
+      </a>
+
     </div>
   </main>
 
