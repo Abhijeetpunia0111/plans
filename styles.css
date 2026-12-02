@@ -444,7 +444,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: absolute;
   left: 93px;
   top: 673px;
-  width: 1206px;
+  /* Anchor to the right edge (not a fixed width): the stage widens on
+     wider-than-16:9 windows, and the account block must keep its 67px
+     right margin there, as in the 1366 design. */
+  right: 67px;
   display: flex;
   align-items: center;
   justify-content: space-between;
