@@ -795,7 +795,7 @@ body.has-image .pay-bg-grad { display: none; }
 .has-left-image .pay-bg {
   left: 0;
   right: auto;
-  width: 459px;
+  width: 400px;
   height: 768px;
   object-fit: cover;
   object-position: 32% 50%;          /* blue → red band of the artwork, as in the frame */
@@ -866,3 +866,9 @@ body.has-image .pay-bg-grad { display: none; }
   font: 500 14px/normal "Inter", system-ui, sans-serif;
 }
 .field__input--sm:-webkit-autofill { font-size: 12px; line-height: 18px; }
+
+/* v2: photo column width (image, its shade, and where the right-side gradient starts) */
+.has-left-image { --left-img-w: 520px; }
+.has-left-image .pay-bg,
+.has-left-image .pay-bg-shade { width: var(--left-img-w); }
+.has-left-image .pay-bg-grad { left: var(--left-img-w); }
