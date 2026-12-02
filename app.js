@@ -47,11 +47,14 @@
     US: { name: "USA",    sym: "$",  dec: 2 },
     CA: { name: "Canada", sym: "C$", dec: 2 },
   };
-  // [price, struck-through original (optional)] per plan
+  // Monthly / Yearly price per plan (Crunchyroll is monthly only)
   const PRICES = {
-    IN: { super: [499, 599],    liv: [1499],  crunchy: [99],   mobile: [399] },
-    US: { super: [7.99, 8.99],  liv: [49.99], crunchy: [2.99], mobile: [4.99] },
-    CA: { super: [9.99, 11.99], liv: [64.99], crunchy: [3.99], mobile: [6.49] },
+    IN: { super: { Monthly: 499,  Yearly: 1999 },  liv: { Monthly: 399,  Yearly: 1499 },
+          crunchy: { Monthly: 99 },                mobile: { Monthly: 149,  Yearly: 699 } },
+    US: { super: { Monthly: 7.99, Yearly: 79.99 }, liv: { Monthly: 5.99, Yearly: 49.99 },
+          crunchy: { Monthly: 2.99 },              mobile: { Monthly: 2.49, Yearly: 19.99 } },
+    CA: { super: { Monthly: 9.99, Yearly: 99.99 }, liv: { Monthly: 7.99, Yearly: 64.99 },
+          crunchy: { Monthly: 3.99 },              mobile: { Monthly: 3.49, Yearly: 27.99 } },
   };
   const COUNTRY = (() => {
     const q = (new URLSearchParams(location.search).get("country") || "").toUpperCase();
@@ -64,11 +67,7 @@
   const CUR = COUNTRIES[COUNTRY];
   const fmt = (v) => CUR.sym + (CUR.dec ? v.toFixed(CUR.dec) : Math.round(v));
   PLANS.forEach((p) => {
-    const [price, strike] = PRICES[COUNTRY][p.id];
-    p.value = price;
-    p.price = fmt(price);
-    p.strike = strike ? fmt(strike) : null;
-    p.pay = p.price;
+    p.options = Object.entries(PRICES[COUNTRY][p.id]).map(([period, value]) => ({ period, value, price: fmt(value) }));
   });
 
   const hasGsap = typeof window.gsap !== "undefined";
@@ -97,7 +96,7 @@
   };
 
   const cardHTML = (p) => `
-    <div class="plan" role="radio" aria-checked="false" tabindex="-1" data-id="${p.id}" aria-label="${p.name}, ${p.period} ${p.price}">
+    <div class="plan" data-id="${p.id}">
       <span class="plan__glow" aria-hidden="true"></span>
       <span class="plan__ring" aria-hidden="true"></span>
       <div class="plan__card">
@@ -113,33 +112,38 @@
               <li class="feature" style="--i:${i}">${iconHTML(k, i)}<span class="feature__text">${t}</span></li>`).join("")}
           </ul>
         </div>
-        <div class="plan__foot">
-          <div class="price">
+        <div class="plan__foot${p.options.length > 1 ? " plan__foot--split" : ""}">
+          ${p.options.map((o, i) => `
+          <div class="price" role="radio" aria-checked="false" tabindex="-1" data-plan="${p.id}" data-opt="${i}"
+               aria-label="${p.name}, ${o.period}, ${o.price}">
             <div class="price__text">
-              <span class="price__period">${p.period}</span>
-              <span class="price__amount"><span class="price__now">${p.price}</span><span class="price__strike"${p.strike ? "" : " hidden"}>${p.strike || ""}</span></span>
+              <span class="price__period">${o.period}<span class="price__strike" hidden></span></span>
+              <span class="price__amount"><span class="price__now">${o.price}</span></span>
             </div>
             <span class="price__tick">
               <img class="unchecked" src="${A}tick-unchecked.svg" width="16.6851" height="16.6851" alt="" />
               <img class="checked" src="${A}tick-checked.svg" width="16.6851" height="16.6851" alt="" />
             </span>
-          </div>
+          </div>`).join("")}
         </div>
       </div>
     </div>`;
 
   const plansEl = document.getElementById("plans");
   plansEl.innerHTML = PLANS.map(cardHTML).join("");
+  plansEl.setAttribute("aria-label", "Subscription plans and billing period");
   const cards = [...plansEl.querySelectorAll(".plan")];
+  const opts = [...plansEl.querySelectorAll(".price")]; // every selectable price option, in order
+  const optData = (el) => PLANS.find((p) => p.id === el.dataset.plan).options[+el.dataset.opt];
 
   /* ---------- Coupons: data + price maths ---------- */
   // pct = discount fraction; max = cap in ₹ (applies to ₹ prices only)
   const COUPONS = [
     { code: "PAYTM200", sub: "Pay with Paytm UPI | Valid till 24 April, 2026",
-      logo: "coupon-paytm.svg", pct: 0.2, max: { IN: 200, US: 3, CA: 4 }, listed: true },
+      logo: "coupon-paytm.svg", method: "Paytm UPI", pct: 0.2, max: { IN: 200, US: 3, CA: 4 }, listed: true },
     { code: "GPAY100", sub: "Pay with Paytm UPI | Valid till 22 April, 2026",
-      logo: "coupon-gpay.png", pct: 0.1, max: { IN: 100, US: 1.5, CA: 2 }, listed: true },
-    { code: "BHIM10", pct: 0.1, label: "10% Discount" }, // typed-in code
+      logo: "coupon-gpay.png", method: "Google Pay", pct: 0.1, max: { IN: 100, US: 1.5, CA: 2 }, listed: true },
+    { code: "BHIM10", method: "BHIM UPI", pct: 0.1, label: "10% Discount" }, // typed-in code
   ];
   // Cap + copy in the selected currency
   COUPONS.forEach((c) => {
@@ -156,7 +160,7 @@
     if (c.cap) off = Math.min(off, c.cap);
     return fmt(Math.max(0, value - off));
   };
-  const payFor = (plan) => (coupon ? discounted(plan.value, coupon) : plan.pay);
+  const payFor = (o) => (coupon ? discounted(o.value, coupon) : o.price);
 
   /* ---------- Selection ---------- */
   const payAmount = document.getElementById("payAmount");
@@ -190,65 +194,70 @@
     });
   }
 
-  function select(card, { animate = true, focus = false } = {}) {
-    if (card === selected) return;
+  // Selection is one price option (plan + billing period); its card gets the selected styling.
+  function select(opt, { animate = true, focus = false } = {}) {
+    if (opt === selected) return;
     const prev = selected;
-    selected = card;
+    selected = opt;
+    const card = opt.closest(".plan");
+    const cardChanged = !prev || prev.closest(".plan") !== card;
 
-    cards.forEach((c) => {
-      const on = c === card;
-      c.classList.toggle("is-selected", on);
-      c.setAttribute("aria-checked", String(on));
-      c.tabIndex = on ? 0 : -1;
+    cards.forEach((c) => c.classList.toggle("is-selected", c === card));
+    opts.forEach((o) => {
+      const on = o === opt;
+      o.classList.toggle("is-selected", on);
+      o.setAttribute("aria-checked", String(on));
+      o.tabIndex = on ? 0 : -1;
     });
-    if (focus) card.focus();
+    if (focus) opt.focus();
 
-    const plan = PLANS.find((p) => p.id === card.dataset.id);
-    setPay(payFor(plan), animate);
+    setPay(payFor(optData(opt)), animate);
 
     if (!hasGsap) {
-      cards.forEach((c) => {
-        c.querySelector(".checked").style.cssText = c === card ? "opacity:1;transform:none" : "";
-        c.querySelector(".unchecked").style.opacity = c === card ? "0" : "";
+      opts.forEach((o) => {
+        o.querySelector(".checked").style.cssText = o === opt ? "opacity:1;transform:none" : "";
+        o.querySelector(".unchecked").style.opacity = o === opt ? "0" : "";
       });
       return;
     }
 
     const d = animate && !reduce ? 1 : 0;
 
-    // Reconcile the tick on EVERY card, killing any in-flight tween first —
+    // Reconcile the tick on EVERY option, killing any in-flight tween first —
     // otherwise a still-running pop-in from a fast earlier click can leave a
-    // deselected card showing a tick.
-    cards.forEach((c) => {
-      const checked = c.querySelector(".checked");
-      const unchecked = c.querySelector(".unchecked");
+    // deselected option showing a tick.
+    opts.forEach((o) => {
+      const checked = o.querySelector(".checked");
+      const unchecked = o.querySelector(".unchecked");
       gsap.killTweensOf([checked, unchecked]);
 
-      if (c === card) {
+      if (o === opt) {
         gsap.to(unchecked, { opacity: 0, duration: 0.2 * d });
         gsap.fromTo(checked,
           { opacity: 0, scale: 0.3, rotate: -45 },
           { opacity: 1, scale: 1, rotate: 0, duration: 0.6 * d, ease: "back.out(2.6)", delay: 0.05 * d });
       } else {
-        gsap.to(checked, { opacity: 0, scale: 0.3, rotate: -30, duration: (c === prev ? 0.25 : 0) * d, ease: "power2.in" });
+        gsap.to(checked, { opacity: 0, scale: 0.3, rotate: -30, duration: (o === prev ? 0.25 : 0) * d, ease: "power2.in" });
         gsap.to(unchecked, { opacity: 1, duration: 0.25 * d });
       }
     });
 
-    // Selected card settles with a soft spring
     if (d) {
-      gsap.fromTo(card.querySelector(".plan__card"),
-        { scale: 0.975 },
-        { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.55)", clearProps: "transform" });
+      // Selected card settles with a soft spring (only when the card changes)
+      if (cardChanged) {
+        gsap.fromTo(card.querySelector(".plan__card"),
+          { scale: 0.975 },
+          { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.55)", clearProps: "transform" });
+      }
       // Price box shimmer
-      gsap.fromTo(card.querySelector(".price"),
+      gsap.fromTo(opt,
         { boxShadow: "0 0 0 0 rgba(254,254,254,0.35)" },
         { boxShadow: "0 0 0 6px rgba(254,254,254,0)", duration: 0.7, ease: "power2.out", clearProps: "boxShadow" });
     }
   }
 
   /* ---------- Card interactions: press, hover light, keyboard ---------- */
-  cards.forEach((card, idx) => {
+  cards.forEach((card) => {
     const inner = card.querySelector(".plan__card");
 
     card.addEventListener("pointermove", (e) => {
@@ -265,14 +274,22 @@
     };
     card.addEventListener("pointerup", release);
     card.addEventListener("pointerleave", release);
-    card.addEventListener("click", () => select(card));
+    card.addEventListener("click", (e) => {
+      const opt = e.target.closest(".price");
+      if (opt) return select(opt);
+      if (selected && selected.closest(".plan") === card) return;
+      select(card.querySelector(".price"));
+    });
+  });
 
-    card.addEventListener("keydown", (e) => {
+  // Keyboard: arrows move through every price option (radio-group pattern)
+  opts.forEach((opt, idx) => {
+    opt.addEventListener("keydown", (e) => {
       let next = null;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = cards[(idx + 1) % cards.length];
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = cards[(idx - 1 + cards.length) % cards.length];
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = opts[(idx + 1) % opts.length];
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = opts[(idx - 1 + opts.length) % opts.length];
       if (next) { e.preventDefault(); select(next, { focus: true }); }
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); select(card); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); select(opt); }
     });
   });
 
@@ -295,6 +312,25 @@
   };
   payBtn.addEventListener("pointerup", payRelease);
   payBtn.addEventListener("pointerleave", payRelease);
+
+  // Checkout: a page opts in per country (v1 → data-checkout-in="payment-india.html").
+  // The chosen plan, period, price, payable amount and coupon travel in the URL.
+  payBtn.addEventListener("click", () => {
+    const page = payBtn.dataset[`checkout${COUNTRY[0]}${COUNTRY[1].toLowerCase()}`];
+    if (!page || !selected) return;
+    const plan = PLANS.find((p) => p.id === selected.dataset.plan);
+    const o = optData(selected);
+    const params = new URLSearchParams({
+      name: plan.name, period: o.period, price: o.price, pay: payFor(o),
+      back: location.pathname.split("/").pop() + location.search,
+    });
+    if (payBtn.dataset.checkoutStyle) params.set("style", payBtn.dataset.checkoutStyle); // v2 → square payment pages
+    if (coupon) {
+      params.set("coupon", coupon.code);
+      params.set("offer", `${Math.round(coupon.pct * 100)}% off on ${coupon.method}`);
+    }
+    setTimeout(() => { location.href = `${page}?${params}`; }, hasGsap && !reduce ? 280 : 0);
+  });
 
   /* ---------- Hero slider: crossfade every 5s, loops forever ---------- */
   const SLIDE_MS = 5000;
@@ -425,23 +461,20 @@
 
     // Slash (or restore) every card price; animate the change
     function renderPrices(animateIt) {
-      cards.forEach((card) => {
-        const plan = PLANS.find((p) => p.id === card.dataset.id);
-        const now = card.querySelector(".price__now");
-        const strike = card.querySelector(".price__strike");
-        const newNow = coupon ? discounted(plan.value, coupon) : plan.price;
-        const newStrike = coupon ? plan.price : plan.strike || "";
-        now.textContent = newNow;
-        strike.textContent = newStrike;
-        strike.hidden = !newStrike;
-        card.classList.toggle("has-coupon", !!coupon);
+      cards.forEach((card) => card.classList.toggle("has-coupon", !!coupon));
+      opts.forEach((el) => {
+        const o = optData(el);
+        const now = el.querySelector(".price__now");
+        const strike = el.querySelector(".price__strike");
+        now.textContent = coupon ? discounted(o.value, coupon) : o.price;
+        strike.textContent = coupon ? o.price : "";
+        strike.hidden = !coupon;
         if (animateIt && anim) {
           gsap.fromTo(now, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
-          if (newStrike) gsap.fromTo(strike, { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", delay: 0.12 });
+          if (coupon) gsap.fromTo(strike, { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", delay: 0.12 });
         }
       });
-      const plan = PLANS.find((p) => p.id === selected.dataset.id);
-      setPay(payFor(plan), animateIt);
+      setPay(payFor(optData(selected)), animateIt);
     }
 
     function showBanner(on) {
@@ -531,7 +564,7 @@
   }
 
   /* ---------- Initial state + entrance ---------- */
-  select(cards[0], { animate: false });
+  select(opts[0], { animate: false });
 
   if (hasGsap && !reduce) {
     plansEl.classList.add("is-entering");

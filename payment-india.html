@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment — India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="payment.css" />
+</head>
+<body>
+  <!-- Figma: Sony liv web V1 › india (9311:400004) + QR modal (9312:402032) -->
+  <div class="viewport">
+    <main class="stage" id="stage">
+      <div class="pay-glow" aria-hidden="true"></div>
+      <div class="pay-bg-grad" aria-hidden="true"></div>
+      <img class="pay-bg" src="assets/pay/bg-gradient.png" alt="" aria-hidden="true" />
+
+      <!-- Top bar -->
+      <header class="pay-topbar" data-anim>
+        <button class="pay-back" id="payBack" type="button" aria-label="Back to plans">
+          <img src="assets/pay/back-arrow.svg" width="24" height="24" alt="" />
+        </button>
+        <p class="pay-account">Logged in account : 9845098450</p>
+      </header>
+
+      <div class="pay-row">
+        <!-- Order summary -->
+        <section class="summary" data-anim aria-label="Order summary">
+          <div class="summary__top">
+            <div class="summary__plan">
+              <h1 class="summary__name" id="sumName">LIV Premium</h1>
+              <p class="summary__price"><span class="summary__amount" id="sumPrice">₹399</span><span class="summary__per" id="sumPer">/Year</span></p>
+            </div>
+            <img class="summary__divider" src="assets/pay/divider.svg" width="350" height="1" alt="" />
+            <div class="summary__paygroup">
+              <div class="summary__topay">
+                <p class="summary__topay-label">To Pay</p>
+                <p class="summary__topay-value"><s class="summary__was" id="sumWas" hidden></s><span id="sumPay">₹399</span><span class="summary__topay-per" id="sumPayPer">/year</span></p>
+              </div>
+              <!-- Applied offer (Figma 9311:400277 › 9210:149155) -->
+              <div class="offer-chip" id="offerChip" hidden>
+                <img class="offer-chip__icon" src="assets/pay/offer-fill.svg" width="22.7027" height="22.7027" alt="" />
+                <div class="offer-chip__text">
+                  <p class="offer-chip__title" id="offerTitle">35% off on BHIM UPI</p>
+                  <p class="offer-chip__saved">Saved <b id="offerSaved">₹60</b></p>
+                </div>
+                <button type="button" class="offer-chip__remove" id="offerRemove">Remove <img src="assets/pay/offer-remove.svg" width="13.6216" height="13.6216" alt="" /></button>
+              </div>
+            </div>
+            <div class="summary__notes">
+              <p id="sumValid">Valid untill 27 May, 2027</p>
+              <p id="sumCharge">You will be charged ₹399 every year. Cancel anytime you want.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Payment methods -->
+        <section class="methods" aria-label="Payment methods">
+          <div class="panel offer" data-anim>
+            <span class="offer__logo" aria-hidden="true">
+              <img class="offer__bg" src="assets/pay/hdfc-bg.svg" width="24" height="24" alt="" />
+              <span class="offer__sq"></span>
+              <span class="offer__img"><img src="assets/pay/hdfc-inner.png" alt="" /></span>
+            </span>
+            <p class="offer__text">Save up to <b>15%</b> on yearly plan using HDFC Bank</p>
+            <a href="#" class="offer__link" id="offersOpen" aria-haspopup="dialog" aria-controls="offersDrawer">View all offers <img src="assets/pay/chevron-right.svg" width="14" height="14" alt="" /></a>
+          </div>
+
+          <div class="panel upi" data-anim>
+            <div class="upi__info">
+              <p class="upi__title">Pay by UPI QR Code <span class="tag-most">Most used</span></p>
+              <p class="upi__text">Please scan the UPI QR code using any UPI app to make the payment Or any UPI app</p>
+              <div class="upi-apps" aria-label="Works with PhonePe, Paytm, Google Pay and BHIM">
+                <img class="upi-apps__phonepe" src="assets/pay/upi-phonepe.png" alt="" />
+                <span class="upi-apps__paytm"><img class="bg" src="assets/pay/upi-paytm-bg.svg" alt="" /><img class="fg" src="assets/pay/upi-paytm.png" width="20.606" height="20.606" alt="" /></span>
+                <img class="upi-apps__gpay" src="assets/pay/upi-gpay.png" alt="" />
+                <img class="upi-apps__bhim" src="assets/pay/upi-bhim.svg" alt="" />
+              </div>
+            </div>
+            <div class="upi__qr">
+              <img src="assets/pay/qr-faded.svg" width="185" height="185" alt="" />
+              <span class="qr-cta"><button type="button" class="btn-white" id="genQr">Generate QR Code</button></span>
+            </div>
+          </div>
+
+          <div class="panel acc-wrap" data-anim>
+            <button type="button" class="acc" aria-expanded="false" aria-controls="accCard">
+              <span>Credit/Debit Card</span><img class="acc__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="acc-body" id="accCard"><p>Card payment isn't in this prototype yet. Use UPI QR or a wallet.</p></div>
+          </div>
+          <div class="panel acc-wrap" data-anim>
+            <button type="button" class="acc" aria-expanded="false" aria-controls="accNet">
+              <span>Netbanking</span><img class="acc__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="acc-body" id="accNet">
+            <div class="banks">
+              <div class="wallets__row banks__row" role="radiogroup" aria-label="Bank">
+                <span class="wallets__pill banks__pill" aria-hidden="true"></span>
+                <button type="button" class="wallet bank" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-hdfc__sq"></span><span class="blogo-hdfc"><img src="assets/pay/hdfc-inner.png" alt="" /></span></span>
+                  <span class="wallet__name">HDFC</span>
+                </button>
+                <button type="button" class="wallet bank" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-sbi"><img src="assets/pay/bank-sbi.png" alt="" /></span></span>
+                  <span class="wallet__name">SBI</span>
+                </button>
+                <button type="button" class="wallet bank" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-icici"><img src="assets/pay/bank-icici.png" alt="" /></span></span>
+                  <span class="wallet__name">ICICI</span>
+                </button>
+                <button type="button" class="wallet bank" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-axis"><img src="assets/pay/bank-axis.png" alt="" /></span></span>
+                  <span class="wallet__name">Axis</span>
+                </button>
+                <button type="button" class="wallet bank" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-bob"><img src="assets/pay/bank-bob.png" alt="" /></span></span>
+                  <span class="wallet__name">BOB</span>
+                </button>
+                <button type="button" class="wallet wallet--more">
+                  <span class="wlogo"><span class="wlogo__disc"></span><img class="wlogo__more" src="assets/pay/more-chevron.svg" alt="" /></span>
+                  <span class="wallet__name">More</span>
+                </button>
+              </div>
+              <p class="banks__note">Offer is not applicable on Netbanking.</p>
+            </div>
+          </div>
+          </div>
+
+          <div class="panel wallets is-open" id="wallets" data-anim>
+            <button type="button" class="wallets__head" aria-expanded="true" aria-controls="walletList">
+              <span>Wallets</span><img class="acc__chev" src="assets/pay/chevron-top.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="wallets__body" id="walletList">
+              <div class="wallets__row" role="radiogroup" aria-label="Wallet">
+                <span class="wallets__pill" aria-hidden="true"></span>
+                <button type="button" class="wallet is-selected" role="radio" aria-checked="true">
+                  <span class="wlogo"><span class="wlogo__disc"></span><img class="wlogo__phonepe" src="assets/pay/phonepe-round.png" alt="" /></span>
+                  <span class="wallet__name">Phonepe</span>
+                </button>
+                <button type="button" class="wallet" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" />
+                    <span class="wlogo__amazon"><img class="a1" src="assets/pay/amazon-1.svg" alt="" /><img class="a2" src="assets/pay/amazon-2.svg" alt="" /></span></span>
+                  <span class="wallet__name">Amazon Pay</span>
+                </button>
+                <button type="button" class="wallet" role="radio" aria-checked="false">
+                  <span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" />
+                    <span class="wlogo__mkvec"><img src="assets/pay/mobikwik-vec.svg" alt="" /></span>
+                    <span class="wlogo__mkimg"><img src="assets/pay/mobikwik-img.png" alt="" /></span></span>
+                  <span class="wallet__name">Mobikwik</span>
+                </button>
+                <button type="button" class="wallet" role="radio" aria-checked="false">
+                  <span class="wlogo"><span class="wlogo__disc"></span><img class="wlogo__paytm" src="assets/pay/paytm-wallet.png" alt="" /></span>
+                  <span class="wallet__name">Paytm</span>
+                </button>
+                <button type="button" class="wallet wallet--more">
+                  <span class="wlogo"><span class="wlogo__disc"></span><img class="wlogo__more" src="assets/pay/more-chevron.svg" alt="" /></span>
+                  <span class="wallet__name">More</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="safety" data-anim><img src="assets/pay/shield.svg" width="18" height="18" alt="" />Safe &amp; encrypted payment experience</p>
+
+      <!-- Offers drawer (opened from "View all offers") -->
+      <div class="offers-overlay" id="offersOverlay" hidden>
+        <aside class="offers-drawer" id="offersDrawer" role="dialog" aria-modal="true" aria-labelledby="offersTitle">
+          <button type="button" class="offers-close" id="offersClose" aria-label="Close offers"><img src="assets/pay/close.svg" width="24" height="24" alt="" /></button>
+          <h2 class="offers-title" id="offersTitle">Offers</h2>
+          <div class="offers-list">
+            <div class="offer-item is-open">
+              <button type="button" class="offer-card" aria-expanded="true" aria-controls="offerTnc1">
+                <span class="offer-card__logo"><span class="offer__logo" aria-hidden="true">
+                  <img class="offer__bg" src="assets/pay/hdfc-bg.svg" width="24" height="24" alt="" />
+                  <span class="offer__sq"></span>
+                  <span class="offer__img"><img src="assets/pay/hdfc-inner.png" alt="" /></span>
+                </span></span>
+                <span class="offer-card__text">
+                  <span class="offer-card__title">Extra 10% Cashback</span>
+                  <span class="offer-card__desc">Save up to <b>15%</b> on yearly plan using HDFC Diners Club credit cards.</span>
+                </span>
+                <img class="offer-card__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+              </button>
+              <div class="offer-tnc" id="offerTnc1">
+                <div class="offer-tnc__inner">
+                  <p class="offer-tnc__title">Terms &amp; Conditions</p>
+                  <ul>
+                    <li>Offer valid until June 30, 2026</li>
+                    <li>Users will receive cashback scratch cards in the Cashbook &amp; Offer section of Paytm app.</li>
+                    <li>Scratch cards will expire 7 days after issuance</li>
+                    <li>Cashback credit: Within 24 hours of redemption on the Paytm app.</li>
+                    <li>Other standard Terms &amp; Conditions apply.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="offer-item">
+              <button type="button" class="offer-card" aria-expanded="false" aria-controls="offerTnc2">
+                <span class="offer-card__logo"><span class="wlogo"><img class="wlogo__circle" src="assets/pay/logo-circle.svg" width="32" height="32" alt="" /><span class="blogo-icici"><img src="assets/pay/bank-icici.png" alt="" /></span></span></span>
+                <span class="offer-card__text">
+                  <span class="offer-card__title">Extra 20% Cashback</span>
+                  <span class="offer-card__desc">Pay with ICICI Credit cards &amp; get an additional 10% cashback</span>
+                </span>
+                <img class="offer-card__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+              </button>
+              <div class="offer-tnc" id="offerTnc2">
+                <div class="offer-tnc__inner">
+                  <p class="offer-tnc__title">Terms &amp; Conditions</p>
+                  <ul>
+                    <li>Offer valid until June 30, 2026</li>
+                    <li>Users will receive cashback scratch cards in the Cashbook &amp; Offer section of Paytm app.</li>
+                    <li>Scratch cards will expire 7 days after issuance</li>
+                    <li>Cashback credit: Within 24 hours of redemption on the Paytm app.</li>
+                    <li>Other standard Terms &amp; Conditions apply.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="offer-item">
+              <button type="button" class="offer-card" aria-expanded="false" aria-controls="offerTnc3">
+                <span class="offer-card__logo"><span class="offer__logo" aria-hidden="true">
+                  <img class="offer__bg" src="assets/pay/hdfc-bg.svg" width="24" height="24" alt="" />
+                  <span class="offer__sq"></span>
+                  <span class="offer__img"><img src="assets/pay/hdfc-inner.png" alt="" /></span>
+                </span></span>
+                <span class="offer-card__text">
+                  <span class="offer-card__title">Extra 10% Cashback</span>
+                  <span class="offer-card__desc">Pay with HDFC Credit cards &amp; get an additional 10% cashback</span>
+                </span>
+                <img class="offer-card__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+              </button>
+              <div class="offer-tnc" id="offerTnc3">
+                <div class="offer-tnc__inner">
+                  <p class="offer-tnc__title">Terms &amp; Conditions</p>
+                  <ul>
+                    <li>Offer valid until June 30, 2026</li>
+                    <li>Users will receive cashback scratch cards in the Cashbook &amp; Offer section of Paytm app.</li>
+                    <li>Scratch cards will expire 7 days after issuance</li>
+                    <li>Cashback credit: Within 24 hours of redemption on the Paytm app.</li>
+                    <li>Other standard Terms &amp; Conditions apply.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- QR modal -->
+      <div class="qr-overlay" id="qrOverlay" hidden>
+        <div class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+          <button type="button" class="qr-close" id="qrClose" aria-label="Close"><img src="assets/pay/close.svg" width="24" height="24" alt="" /></button>
+          <div class="qr-modal__row">
+            <div class="qr-modal__text">
+              <p class="upi__title qr-modal__title" id="qrTitle">Pay by UPI QR Code <span class="tag-most">Most used</span></p>
+              <ol class="qr-steps">
+                <li>Open any <b>UPI app</b> installed on your mobile</li>
+                <li>Scan the <b>QR Code</b></li>
+                <li>Complete the payment on your mobile</li>
+              </ol>
+              <div class="upi-apps upi-apps--modal" aria-hidden="true">
+                <img class="upi-apps__phonepe" src="assets/pay/upi-phonepe.png" alt="" />
+                <span class="upi-apps__paytm"><img class="bg" src="assets/pay/upi-paytm-bg.svg" alt="" /><img class="fg" src="assets/pay/upi-paytm.png" width="20.955" height="20.955" alt="" /></span>
+                <img class="upi-apps__gpay" src="assets/pay/upi-gpay.png" alt="" />
+                <img class="upi-apps__bhim" src="assets/pay/upi-bhim.svg" alt="" />
+              </div>
+            </div>
+            <div class="qr-modal__code">
+              <div class="qr-box" id="qrBox">
+                <img src="assets/pay/qr-code.svg" width="185" height="185" alt="UPI QR code" />
+                <span class="qr-scan" aria-hidden="true"></span>
+                <div class="qr-expired" id="qrExpired" hidden>
+                  <p>QR code expired</p>
+                  <button type="button" class="btn-white" id="qrRegen">Regenerate</button>
+                </div>
+              </div>
+              <p class="qr-timer" id="qrTimer">QR Code will expire in <b id="qrTime">5:00 min</b></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="payment.js"></script>
+</body>
+</html>

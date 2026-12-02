@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment — Canada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="payment.css" />
+</head>
+<body class="pay-usa pay-ca">
+  <!-- Figma: Sony liv web V1 › canada (9314:21160 province, 9314:20733 card, 9314:20942 PayPal) -->
+  <div class="viewport">
+    <main class="stage" id="stage">
+      <div class="pay-glow" aria-hidden="true"></div>
+      <div class="pay-bg-grad" aria-hidden="true"></div>
+      <img class="pay-bg" src="assets/pay/bg-gradient.png" alt="" aria-hidden="true" />
+
+      <header class="pay-topbar" data-anim>
+        <button class="pay-back" id="payBack" type="button" aria-label="Back to plans">
+          <img src="assets/pay/back-arrow.svg" width="24" height="24" alt="" />
+        </button>
+        <p class="pay-account">Logged in account : 9845098450</p>
+      </header>
+
+      <div class="pay-row">
+        <!-- Order summary + province -->
+        <section class="summary summary--usa" data-anim aria-label="Order summary">
+          <div class="summary__top">
+            <div class="summary__plan">
+              <h1 class="summary__name" id="sumName">LIV Premium</h1>
+              <p class="summary__price"><span class="summary__amount" id="sumPrice">$49.99</span><span class="summary__per" id="sumPer">/Year</span></p>
+            </div>
+            <img class="summary__divider" src="assets/pay/divider.svg" width="350" height="1" alt="" />
+            <div class="summary__paygroup">
+              <div class="summary__topay">
+                <p class="summary__topay-label">To Pay</p>
+                <p class="summary__topay-value"><s class="summary__was" id="sumWas" hidden></s><span id="sumPay">$49.99</span><span class="summary__topay-per" id="sumPayPer">/year</span></p>
+              </div>
+              <!-- Applied offer (Figma 9311:400277 › 9210:149155) -->
+              <div class="offer-chip" id="offerChip" hidden>
+                <img class="offer-chip__icon" src="assets/pay/offer-fill.svg" width="22.7027" height="22.7027" alt="" />
+                <div class="offer-chip__text">
+                  <p class="offer-chip__title" id="offerTitle">35% off on BHIM UPI</p>
+                  <p class="offer-chip__saved">Saved <b id="offerSaved">₹60</b></p>
+                </div>
+                <button type="button" class="offer-chip__remove" id="offerRemove">Remove <img src="assets/pay/offer-remove.svg" width="13.6216" height="13.6216" alt="" /></button>
+              </div>
+            </div>
+            <div class="summary__notes">
+              <p id="sumValid">Valid untill 27 May, 2027</p>
+              <p id="sumCharge">You will be charged <b>$49.99</b> every year, cancel anytime you want</p>
+            </div>
+          </div>
+
+          <!-- Province (mandatory before a payment method can be chosen) — Figma 9314:21669 / 9314:21677 -->
+          <div class="province">
+            <label class="field field--select" id="provinceField">
+              <span class="field__label">Select your Province</span>
+              <select class="field__select" id="province" required aria-describedby="provinceNote">
+                <option value="" disabled selected hidden></option>
+                <option>Alberta</option>
+                <option>British Columbia</option>
+                <option>Manitoba</option>
+                <option>New Brunswick</option>
+                <option>Newfoundland and Labrador</option>
+                <option>Northwest Territories</option>
+                <option>Nova Scotia</option>
+                <option>Nunavut</option>
+                <option>Ontario</option>
+                <option>Prince Edward Island</option>
+                <option>Quebec</option>
+                <option>Saskatchewan</option>
+                <option>Yukon</option>
+              </select>
+              <img class="field__chev" src="assets/pay/chevron-down.svg" width="24" height="24" alt="" />
+            </label>
+            <p class="province__note" id="provinceNote">Please note the taxes (as applicable) will be calculated basis the province you selected</p>
+          </div>
+        </section>
+
+        <!-- Payment methods -->
+        <section class="methods" aria-label="Payment methods">
+          <!-- Card -->
+          <div class="panel usa-acc" id="accCardUsa" data-anim>
+            <button type="button" class="usa-acc__head" aria-expanded="false" aria-controls="cardBody">
+              <span>Credit/Debit Card</span><img class="acc__chev" src="assets/pay/chevron-top.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="usa-acc__body" id="cardBody">
+              <form class="card-form" id="cardForm" novalidate>
+                <div class="card-grid">
+                  <div class="card-grid__col">
+                    <label class="field field--card" data-key="number">
+                      <span class="field__text">
+                        <span class="field__label">Card Number</span>
+                        <input class="field__input" id="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="1234 4567 3456 7890" maxlength="19" />
+                      </span>
+                      <span class="card-brand" id="cardBrand" aria-hidden="true">
+                        <span class="card-brand__visa"><img src="assets/pay/visa-field.png" alt="" /></span>
+                        <span class="card-brand__mc"><img src="assets/pay/brand-mastercard.png" alt="" /></span>
+                        <img class="card-brand__amex" src="assets/pay/brand-amex.png" alt="" />
+                      </span>
+                    </label>
+                    <label class="field" data-key="name">
+                      <span class="field__label">Name on the Card</span>
+                      <input class="field__input" id="cardName" autocomplete="cc-name" placeholder="As printed on the card" />
+                    </label>
+                  </div>
+                  <label class="field field--exp" data-key="exp">
+                    <span class="field__label">Expiry (MM/YY)</span>
+                    <input class="field__input" id="cardExp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" />
+                  </label>
+                  <label class="field field--cvv" data-key="cvv">
+                    <span class="field__label">CVV</span>
+                    <input class="field__input" id="cardCvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" type="password" />
+                  </label>
+                </div>
+                <p class="card-error" id="cardError" aria-live="polite"></p>
+                <div class="card-pay">
+                  <button type="submit" class="btn-grad card-pay__btn" id="cardPay"><span class="card-pay__label">Pay <span id="cardPayAmt">$49.99</span></span></button>
+                  <div class="brands" aria-label="Accepted cards">
+                    <span class="brand brand--mc"><span><img src="assets/pay/brand-mastercard.png" alt="Mastercard" /></span></span>
+                    <span class="brand brand--visa"><img src="assets/pay/brand-visa.png" alt="Visa" /></span>
+                    <span class="brand brand--amex"><img src="assets/pay/brand-amex.png" alt="American Express" /></span>
+                    <span class="brand brand--rupay"><span><img src="assets/pay/brand-rupay.png" alt="RuPay" /></span></span>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PayPal -->
+          <div class="panel usa-acc" id="accPaypal" data-anim>
+            <button type="button" class="usa-acc__head" aria-expanded="false" aria-controls="paypalBody">
+              <span>Paypal Billing</span><img class="acc__chev" src="assets/pay/chevron-top.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="usa-acc__body" id="paypalBody">
+              <div class="paypal-row" role="radiogroup" aria-label="PayPal billing type">
+                <button type="button" class="paypal-opt is-selected" role="radio" aria-checked="true">
+                  <span class="paypal-opt__icon"><img src="assets/pay/paypal.svg" alt="" /></span>
+                  <span class="paypal-opt__name">PayPal<br />recurring</span>
+                </button>
+                <button type="button" class="paypal-opt" role="radio" aria-checked="false">
+                  <span class="paypal-opt__icon"><img src="assets/pay/paypal.svg" alt="" /></span>
+                  <span class="paypal-opt__name">PayPal<br />non-recurring</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="gate-hint" id="gateHint" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <p class="safety" data-anim><img src="assets/pay/shield.svg" width="18" height="18" alt="" />Safe &amp; encrypted payment experience</p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="payment.js"></script>
+</body>
+</html>
