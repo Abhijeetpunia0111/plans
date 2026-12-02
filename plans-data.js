@@ -17,7 +17,7 @@
 
   const PLANS = [
     {
-      id: "super", name: "Super Premium", tag: "Ad free + Liv Premium",
+      id: "super", name: "Super Premium", tag: "Ad free + Liv Premium", badge: "Recommended",
       features: [["devices", "Watch on 2 Devices"], ["adfree", "No Ads (Except Live)"], ["k4", "Upto 4K (UHD)"], ["dolby", "Dolby Atmos"], ["login", "Login on 5 Devices"]],
       period: "Monthly",
     },

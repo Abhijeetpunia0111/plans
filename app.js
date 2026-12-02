@@ -44,6 +44,9 @@
     return `<span class="feature__icon"><img class="base" src="${A}${ic.base}" ${size} alt="" />${lit}</span>`;
   };
 
+  // Plan badges (e.g. "Recommended") only render on pages that opt in with <body data-plan-badges>
+  const showBadges = document.body.hasAttribute("data-plan-badges");
+
   const cardHTML = (p) => `
     <div class="plan" data-id="${p.id}">
       <span class="plan__glow" aria-hidden="true"></span>
@@ -53,7 +56,9 @@
         <span class="plan__spot" aria-hidden="true"></span>
         <div class="plan__body">
           <div class="plan__head">
-            <span class="plan__name">${p.name}</span>
+            ${showBadges && p.badge
+              ? `<div class="plan__title-row"><span class="plan__name">${p.name}</span><span class="plan__badge">${p.badge}</span></div>`
+              : `<span class="plan__name">${p.name}</span>`}
             <span class="plan__tag">${p.tag}</span>
           </div>
           <ul class="plan__features">
@@ -447,9 +452,9 @@
       if (!confetti || reduce) return;
       const colors = ["#ffffff", "#f6e3e7", "#9c8868", "#af79d3", "#8f43c4", "#21b356"];
       // ticks ≈ frames at 60fps; opacity fades linearly over them.
-      // 208 (was 220) → fade is steeper from the start and completes ~200ms sooner;
+      // 178 (was 208) → fade is steeper from the start and completes ~500ms sooner;
       // velocity, gravity and burst timing are unchanged, so motion speed is the same.
-      const base = { particleCount: 70, spread: 70, startVelocity: 48, ticks: 208, gravity: 1, scalar: 0.9, zIndex: 2000, colors };
+      const base = { particleCount: 70, spread: 70, startVelocity: 48, ticks: 178, gravity: 1, scalar: 0.9, zIndex: 2000, colors };
       confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
       confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
       setTimeout(() => confetti({ ...base, particleCount: 90, spread: 110, startVelocity: 36, origin: { x: 0.5, y: 0.45 } }), 180);

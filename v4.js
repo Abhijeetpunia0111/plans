@@ -331,7 +331,7 @@
       const confetti = await loadConfetti();
       if (!confetti || reduce) return;
       const colors = ["#ffffff", "#f6e3e7", "#9c8868", "#af79d3", "#8f43c4", "#21b356"];
-      const base = { particleCount: 70, spread: 70, startVelocity: 48, ticks: 208, gravity: 1, scalar: 0.9, zIndex: 2000, colors };
+      const base = { particleCount: 70, spread: 70, startVelocity: 48, ticks: 178, gravity: 1, scalar: 0.9, zIndex: 2000, colors };
       confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
       confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
       setTimeout(() => confetti({ ...base, particleCount: 90, spread: 110, startVelocity: 36, origin: { x: 0.5, y: 0.45 } }), 180);
