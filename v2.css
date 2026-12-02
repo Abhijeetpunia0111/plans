@@ -151,6 +151,8 @@
 }
 
 .v2 .plans { gap: 18px; }
+/* "Recommended" badge right after the plan name (v1 pushes it to the card's right edge) */
+.v2 .plan__title-row { justify-content: flex-start; gap: 10px; }
 .v2 .plan { width: var(--card-w); }
 
 /* Price tiles: "Save X%" text beside the period; struck original beside the amount */
@@ -166,6 +168,7 @@
 
 /* Cards fully opaque over the poster background (base colours at 100% instead of 60%) */
 .v2 .plan__card {
+  border-color: #4d4d4d;       /* unselected border: up from #333 for more contrast on the dark posters */
   background: linear-gradient(180deg, #1e1e1e, #252525);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
