@@ -305,7 +305,7 @@
     const plan = PLANS.find((p) => p.id === selected.dataset.plan);
     const o = optData(selected);
     const params = new URLSearchParams({
-      name: plan.name, period: o.period, price: o.price, pay: payFor(o),
+      name: plan.name, plan: plan.id, period: o.period, price: o.price, pay: payFor(o),
       back: location.pathname.split("/").pop() + location.search,
     });
     if (payBtn.dataset.checkoutStyle) params.set("style", payBtn.dataset.checkoutStyle); // v2 → "image left" (photo column on the left), v3 → "image"
@@ -313,7 +313,213 @@
       params.set("coupon", coupon.code);
       params.set("offer", `${Math.round(coupon.pct * 100)}% off on ${coupon.method}`);
     }
+    // v3 (data-checkout-morph): the chosen plan glides into the payment page's summary slot
+    if (payBtn.hasAttribute("data-checkout-morph") && hasGsap && !reduce) {
+      morphToCheckout(o, page, params);
+      return;
+    }
     setTimeout(() => { location.href = `${page}?${params}`; }, hasGsap && !reduce ? 280 : 0);
+  });
+
+  /* ---------- Pay → checkout morph (v3) ----------
+     Everything except the chosen plan zooms back and fades. A copy of the plan card lifts
+     out of the row and glides left; its name and price detach and re-stack exactly where
+     the payment page's summary shows them (left 65 / top 91, 32px), so when the payment
+     page loads the summary is already in place and only the methods slide in. */
+  let morphLayer = null;
+  let morphTargets = [];
+  let morphWarp = null;
+
+  // Radial streaks from the screen centre (canvas, behind the morph ghosts).
+  // `strength` 0→1 drives speed, streak length and opacity; peak alpha is kept tiny on purpose.
+  function makeWarp(parent, w, h, s) {
+    const cv = document.createElement("canvas");
+    cv.className = "morph__warp";
+    const dpr = Math.min(2, (window.devicePixelRatio || 1) * s);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    Object.assign(cv.style, { width: `${w}px`, height: `${h}px` });
+    parent.prepend(cv);
+    const ctx = cv.getContext("2d");
+    const cx = w / 2, cy = h / 2, maxR = Math.hypot(cx, cy);
+    const PEAK_ALPHA = 0.16;
+    const stars = Array.from({ length: 150 }, () => ({
+      a: Math.random() * Math.PI * 2,
+      r: 20 + Math.random() * maxR,
+      v: 0.6 + Math.random() * 0.8,
+      lw: 0.4 + Math.random() * 0.8,
+    }));
+    const state = { strength: 0 };
+    const tick = (time, dt) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const k = state.strength;
+      if (k < 0.005) return;
+      const f = Math.min(dt, 50) / 16.7;
+      ctx.lineCap = "round";
+      for (const st of stars) {
+        st.r += st.v * (2 + 26 * k) * (0.3 + st.r / maxR) * f;
+        if (st.r > maxR) { st.r = 20 + Math.random() * 60; st.a = Math.random() * Math.PI * 2; }
+        const len = (6 + 130 * k) * (st.r / maxR) * st.v;
+        const r0 = Math.max(0, st.r - len);
+        const c = Math.cos(st.a), sn = Math.sin(st.a);
+        ctx.strokeStyle = `rgba(222,230,255,${PEAK_ALPHA * k * Math.min(1, st.r / (maxR * 0.3))})`;
+        ctx.lineWidth = st.lw;
+        ctx.beginPath();
+        ctx.moveTo(cx + c * r0, cy + sn * r0);
+        ctx.lineTo(cx + c * st.r, cy + sn * st.r);
+        ctx.stroke();
+      }
+    };
+    gsap.ticker.add(tick);
+    state.stop = () => { gsap.ticker.remove(tick); cv.remove(); };
+    return state;
+  }
+  /* Hand-off without a visible reload: the payment page is loaded in a hidden iframe while
+     the morph plays (?t=embed — it waits, showing only name/price/benefits). When the ghosts
+     settle, the iframe fades in over them (identical frame), gets "pay-start" and runs its
+     entrance — methods slide in, divider draws. When it reports "pay-ready" the real page is
+     opened with ?t=static, which paints already in that final state, so the swap is invisible.
+     If the iframe hasn't loaded in time, fall back to a plain navigation (?t=morph). */
+  let morphFrame = null;
+  let onFrameMsg = null;
+  function morphToCheckout(o, page, params) {
+    const url = (t, extra = {}) => {
+      const p = new URLSearchParams(params);
+      p.set("t", t);
+      Object.entries(extra).forEach(([k, v]) => p.set(k, v));
+      return `${page}?${p}`;
+    };
+    let loaded = false, started = false, settled = false, gone = false;
+    const leave = (href) => { if (gone) return; gone = true; location.href = href; };
+    const start = () => {
+      if (started || !settled || !loaded) return;
+      started = true;
+      gsap.to(morphFrame, { opacity: 1, duration: 0.22, ease: "power1.out",
+        onComplete: () => { morphLayer.style.visibility = "hidden"; } });
+      morphFrame.contentWindow.postMessage({ type: "pay-start" }, "*");
+    };
+    onFrameMsg = (e) => {
+      if (!morphFrame || e.source !== morphFrame.contentWindow || !e.data) return;
+      if (e.data.type === "pay-loaded") { loaded = true; start(); }
+      if (e.data.type === "pay-ready") leave(url("static", { bt: Math.max(0, Math.round(e.data.bt)) }));
+    };
+    window.addEventListener("message", onFrameMsg);
+
+    const fy = runMorph(o, () => {
+      settled = true;
+      start();
+      // iframe slow or blocked: go the ordinary way, the payment page then animates itself in
+      setTimeout(() => { if (!started) leave(url("morph")); }, 1200);
+    });
+    params.set("fy", fy.toFixed(1));   // where the benefit rows landed; the payment page settles them from here
+
+    morphFrame = document.createElement("iframe");
+    morphFrame.className = "morph-frame";
+    morphFrame.setAttribute("aria-hidden", "true");
+    morphFrame.tabIndex = -1;
+    morphFrame.src = url("embed");
+    document.body.appendChild(morphFrame);
+  }
+
+  function runMorph(o, go) {
+    const card = selected.closest(".plan");
+    const sr = stage.getBoundingClientRect();
+    const s = sr.width / stage.offsetWidth;
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: (r.left - sr.left) / s, y: (r.top - sr.top) / s, w: r.width / s, h: r.height / s };
+    };
+    const nameEl = card.querySelector(".plan__name");
+    const nowEl = selected.querySelector(".price__now");
+    const c = box(card), n = box(nameEl), p = box(nowEl);
+    const nowSize = parseFloat(getComputedStyle(nowEl).fontSize);
+    const nowLine = parseFloat(getComputedStyle(nowEl).lineHeight) || nowSize * 1.3;
+
+    morphLayer = document.createElement("div");
+    morphLayer.className = "morph";
+    morphLayer.setAttribute("aria-hidden", "true");
+    const shell = card.cloneNode(true);
+    shell.classList.add("morph__shell");
+    Object.assign(shell.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
+    morphLayer.innerHTML = `
+      <p class="morph__name">${nameEl.textContent}</p>
+      <p class="morph__price"><span class="morph__amount">${o.price}</span><span class="morph__per">/${o.period === "Yearly" ? "Year" : "Month"}</span></p>`;
+    morphLayer.prepend(shell);
+    stage.appendChild(morphLayer);
+    const gName = morphLayer.querySelector(".morph__name");
+    const gPrice = morphLayer.querySelector(".morph__price");
+    const gAmount = morphLayer.querySelector(".morph__amount");
+    const gPer = morphLayer.querySelector(".morph__per");
+
+    card.style.visibility = "hidden";
+    morphTargets = [...stage.children].filter((el) => el !== morphLayer);
+    stage.classList.add("is-morphing");
+
+    const tl = gsap.timeline({ onComplete: go });
+    // 0 · a very faint warp-speed streak field behind everything: builds, peaks mid-glide, gone before hand-off
+    morphWarp = makeWarp(morphLayer, stage.offsetWidth, 768, s);
+    tl.to(morphWarp, { strength: 1, duration: 0.5, ease: "power2.in" }, 0.08)
+      .to(morphWarp, { strength: 0, duration: 0.5, ease: "power2.out" }, 0.58);
+    // 1 · the rest of the page zooms back and fades
+    tl.to(morphTargets, { scale: 0.93, opacity: 0, duration: 0.6, ease: "power2.in", stagger: 0.025 }, 0);
+    // 2 · the card lifts; its tag and price tiles fall away
+    tl.to(shell, { scale: 1.03, duration: 0.25, ease: "power2.out" }, 0)
+      .to(shell.querySelectorAll(".plan__tag, .plan__foot"),
+        { opacity: 0, y: 6, duration: 0.28, ease: "power2.in", stagger: 0.02 }, 0.02);
+
+    // 2b · features detach and fly into the payment page's Benefits list.
+    // Landing y mirrors the summary column: name+price end at 179, then the
+    // summary__top gap (India 32, USA/Canada 28) around divider, To Pay (+ coupon chip),
+    // then the Benefits header (36) and list padding (10). Rows are 22px + 12px gap.
+    const gap = COUNTRY === "IN" ? 32 : 28;
+    const chip = coupon && payFor(o) !== o.price ? 57 : 0;
+    const fy = 179 + gap + 1 + gap + 28 + chip + gap - 8 + 36 + 10;
+    const ROW = 34;
+    const feats = [...card.querySelectorAll(".feature")];
+    shell.querySelectorAll(".feature").forEach((f) => { f.style.visibility = "hidden"; });
+    const gTitle = document.createElement("p");
+    gTitle.className = "morph__title";
+    gTitle.textContent = "Benefits";
+    gsap.set(gTitle, { left: 65, top: fy - 40, opacity: 0, y: 8 });
+    morphLayer.appendChild(gTitle);
+    feats.forEach((f, i) => {
+      const b = box(f);
+      const g = f.cloneNode(true);
+      g.classList.add("morph__feat");
+      morphLayer.appendChild(g);
+      gsap.set(g, { left: b.x, top: b.y });
+      const at = 0.2 + i * 0.035;
+      tl.to(g, { left: 65, top: fy + i * ROW, columnGap: 12, ...{ duration: 0.85, ease: "expo.inOut" } }, at)
+        .to(g.querySelector(".feature__text"), { fontSize: 14, lineHeight: "20px", color: "#e6e6e6", duration: 0.85, ease: "expo.inOut" }, at);
+    });
+    tl.to(gTitle, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.7);
+    // 3 · name and price re-stack into the summary layout
+    gsap.set(gName, { left: n.x, top: n.y, fontSize: 16.685, lineHeight: "22.247px" });
+    gsap.set(gPrice, { left: p.x, top: p.y - (44 - nowLine) / 2 });
+    gsap.set(gAmount, { fontSize: nowSize, lineHeight: "44px", color: "#ffffff" });
+    gsap.set(gPer, { fontSize: 0, opacity: 0 });
+    const glide = { duration: 0.85, ease: "expo.inOut" };
+    tl.to(gName, { left: 65, top: 91, fontSize: 32, lineHeight: "44px", ...glide }, 0.18)
+      .to(gPrice, { left: 65, top: 135, ...glide }, 0.24)
+      .to(gAmount, { fontSize: 32, color: "#ffaf00", ...glide }, 0.24)
+      .to(gPer, { fontSize: 28, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.62)
+    // 4 · the empty card glides with them and dissolves into the summary column
+      .to(shell, { left: 41, top: 67, width: 398, height: 340, scale: 1, opacity: 0, ...glide }, 0.18)
+      .to({}, { duration: 0.08 });   // hold one beat on the settled summary before handing over
+    return fy;
+  }
+  // Back from the payment page (bfcache): put the plans page back as it was
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted || !morphLayer) return;
+    if (morphWarp) { morphWarp.stop(); morphWarp = null; }
+    if (morphFrame) { morphFrame.remove(); morphFrame = null; }
+    if (onFrameMsg) { window.removeEventListener("message", onFrameMsg); onFrameMsg = null; }
+    morphLayer.remove();
+    morphLayer = null;
+    stage.classList.remove("is-morphing");
+    gsap.set(morphTargets, { clearProps: "transform,opacity" });
+    if (selected) selected.closest(".plan").style.visibility = "";
   });
 
   /* ---------- Hero slider: crossfade every 5s, loops forever ---------- */

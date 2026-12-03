@@ -872,3 +872,62 @@ body.has-image .pay-bg-grad { display: none; }
 .has-left-image .pay-bg,
 .has-left-image .pay-bg-shade { width: var(--left-img-w); }
 .has-left-image .pay-bg-grad { left: var(--left-img-w); }
+
+/* ==========================================================
+   Benefits (payment.js) — under the To Pay / coupon block.
+   Open on arrival, folds after 3s, header toggles it.
+   ========================================================== */
+.benefits { margin-top: -8px; }
+.benefits__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 0;
+  text-align: left;
+}
+.benefits__title { font-size: 16px; line-height: 24px; font-weight: 600; }
+.benefits__count {
+  font-size: 12px;
+  line-height: 16px;
+  color: #8f8f8f;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.benefits:not(.is-open) .benefits__count { opacity: 1; transform: none; }
+.benefits__chev {
+  display: block;
+  margin-left: auto;
+  opacity: 0.7;
+  transition: transform 450ms var(--ease-out), opacity 200ms;
+}
+.benefits.is-open .benefits__chev { transform: rotate(180deg); }
+.benefits__head:hover .benefits__chev { opacity: 1; }
+.benefits__body { overflow: hidden; }
+.benefits__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0 2px;
+}
+.benefits__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #e6e6e6;
+}
+.benefits__ic { width: 22px; display: grid; place-items: center; flex: none; }
+.benefits__icon { display: block; }
+.benefits__icon--dim { filter: brightness(1.45); }
+.benefits__ic { height: 22px; }   /* rows are 22px tall, matching the plan card's feature rows */
+
+/* First paint when arriving from the v3 plan morph: only the plan name, price and
+   benefit rows show; payment.js removes .morph-in and animates the rest in. */
+.morph-in .pay-bg, .morph-in .pay-bg-grad, .morph-in .pay-glow,
+.morph-in .pay-topbar, .morph-in .safety, .morph-in .methods,
+.morph-in .summary__divider, .morph-in .summary__paygroup, .morph-in .summary__notes,
+.morph-in .summary__top ~ *, .morph-in .benefits__chev { opacity: 0; }

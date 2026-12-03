@@ -46,12 +46,12 @@
   transition: background-color 1.4s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
 }
-/* Gentle depth toward the bottom, still clearly the poster colour */
+/* Keep the poster colour only as a hint: darkened, sinking to near-black at the bottom */
 .v3-tint::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.28) 100%);
+  background: linear-gradient(180deg, rgba(8,8,8,0.45) 0%, rgba(8,8,8,0.6) 55%, rgba(8,8,8,0.88) 100%);
 }
 
 /* Poster: top of page → 80% of height, melting into the colour panel */
@@ -71,7 +71,12 @@
     #000 0%, #000 55%, rgba(0,0,0,0.8) 66%, rgba(0,0,0,0.5) 77%, rgba(0,0,0,0.22) 88%, rgba(0,0,0,0.06) 95%, transparent 100%);
 }
 .v3 .artwork__slides { -webkit-mask-image: none; mask-image: none; }
-.v3 .artwork__img { object-position: 50% 22%; transform-origin: 50% 30%; }
+.v3 .artwork__img {
+  object-position: 50% 22%;
+  transform-origin: 50% 30%;
+  /* Muted, cinematic grade: less saturation and glare, slightly deeper contrast */
+  filter: saturate(0.72) brightness(0.78) contrast(1.06);
+}
 /* Hanuman poster: title sits mid-frame — crop so the title lands above the fade, not across it */
 .v3 .artwork__img:nth-child(2) { object-position: 50% 40%; }
 
@@ -83,7 +88,10 @@
   top: 0;
   width: 420px;
   height: 100%;
-  background: rgba(0,0,0,0.2);
+  /* Soft vignette: darker toward the curve and the bottom so the poster sits back */
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.35) 75%, rgba(0,0,0,0.55) 100%),
+    linear-gradient(90deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.3) 100%);
   clip-path: ellipse(763px 801px at -349px 384px);
   pointer-events: none;
 }
@@ -166,4 +174,48 @@
   top: 695px;
   width: auto;            /* fixed 255px let the text overflow to the screen edge */
   text-align: right;
+}
+
+/* ---------- Pay → checkout morph (app.js morphToCheckout) ----------
+   Name + price ghosts land on the payment page's summary metrics (left 65 / top 91). */
+.v3.is-morphing { pointer-events: none; }
+.morph { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.morph__shell { position: absolute; margin: 0; transform-origin: 50% 50%; }
+.morph__shell .plan__name,
+.morph__shell .price__now { visibility: hidden; }
+.morph__name,
+.morph__price {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+}
+.morph__name { font-weight: 600; }
+.morph__price { display: flex; align-items: center; gap: 1px; height: 44px; }
+.morph__amount { font-weight: 600; }
+.morph__per { font-weight: 400; line-height: 32px; }
+/* Feature rows flying into the payment page's Benefits list */
+.morph__feat { position: absolute; margin: 0; list-style: none; white-space: nowrap; }
+.morph__feat .feature__icon .lit { opacity: 1; }
+.morph__feat .feature__icon .base { opacity: 0; }
+.morph__feat .feature__text { color: #fff; }
+.morph__title {
+  position: absolute;
+  margin: 0;
+  font: 600 16px/24px "Inter", system-ui, sans-serif;
+  color: #fff;
+}
+.morph__warp { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* Payment page preloaded behind the morph; faded in when the plan settles */
+.morph-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: transparent;
 }

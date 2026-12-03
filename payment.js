@@ -86,6 +86,58 @@
     gsap.to("#sumWas", { opacity: 0, duration: 0.2 });
   });
 
+  /* ---------- Benefits (under the To Pay / coupon block) ----------
+     Open on arrival so the user sees what they're buying, folds away after 3s;
+     the header toggles it any time after that. */
+  // ?t= how the page was opened from v3's plan morph:
+  //   embed  → preloaded in an iframe on the plans page; waits for "pay-start", then animates in
+  //   morph  → fallback: opened directly, animates in straight away
+  //   static → the real page replacing that iframe: paints already in the final state
+  const mode = q.get("t");
+  const morph = anim && (mode === "morph" || mode === "embed");
+  let benefitsReveal = () => {};
+  const PD = window.PLAN_DATA;
+  const planData = PD && (PD.PLANS.find((p) => p.id === q.get("plan")) || PD.PLANS.find((p) => p.name === name));
+  const payGroup = document.querySelector(".summary__paygroup");
+  if (planData && payGroup) {
+    const icon = (k) => {
+      const ic = PD.ICONS[k];
+      return `<img class="benefits__icon${ic.lit ? "" : " benefits__icon--dim"}" src="assets/${ic.lit || ic.base}" width="${ic.w}" height="${ic.h}" alt="" />`;
+    };
+    payGroup.insertAdjacentHTML("afterend", `
+      <div class="benefits is-open" id="benefits">
+        <button type="button" class="benefits__head" aria-expanded="true" aria-controls="benefitsBody">
+          <span class="benefits__title">Benefits</span>
+          <span class="benefits__count">${planData.features.length} included</span>
+          <img class="benefits__chev" src="assets/pay/chevron-down.svg" width="16" height="16" alt="" />
+        </button>
+        <div class="benefits__body" id="benefitsBody">
+          <ul class="benefits__list">
+            ${planData.features.map(([k, t]) => `<li class="benefits__item"><span class="benefits__ic">${icon(k)}</span>${esc(t)}</li>`).join("")}
+          </ul>
+        </div>
+      </div>`);
+    const box = $("benefits");
+    const head = box.querySelector(".benefits__head");
+    const body = $("benefitsBody");
+    const items = body.querySelectorAll(".benefits__item");
+    let timer = null;
+    const setOpen = (open) => {
+      box.classList.toggle("is-open", open);
+      head.setAttribute("aria-expanded", String(open));
+      if (!anim) { body.style.height = open ? "auto" : "0"; return; }
+      gsap.to(body, { height: open ? "auto" : 0, duration: open ? 0.55 : 0.5, ease: "power3.inOut", overwrite: true });
+      if (open) gsap.fromTo(items, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.04, delay: 0.12, overwrite: true });
+      else gsap.to(items, { opacity: 0, duration: 0.2, ease: "power1.in", overwrite: true });
+    };
+    head.addEventListener("click", () => {
+      clearTimeout(timer);                       // the user is in charge from here on
+      setOpen(!box.classList.contains("is-open"));
+    });
+    // Starts counting once the benefits are actually on screen (after the entrance)
+    benefitsReveal = (delayMs) => { timer = setTimeout(() => setOpen(false), delayMs + 3000); };
+  }
+
   /* ---------- Back ---------- */
   $("payBack").addEventListener("click", () => {
     if (document.referrer && history.length > 1) history.back();
@@ -561,10 +613,77 @@
   }
 
   /* ---------- Entrance ---------- */
-  if (anim) {
+  // Lift the first-paint hiding (set in <head>) in the same task as the tweens below,
+  // so no frame shows the elements at full opacity in between.
+  const ENTRANCE_MS = 1450;   // longest morph-entrance tween (backdrop, 1.4s) + a frame
+  const BENEFITS_MS = 3600;  // benefits fold this long after the morph entrance starts
+  const cleanUrl = (...keys) => {
+    keys.forEach((k) => q.delete(k));
+    history.replaceState(null, "", `${location.pathname}?${q}`);
+  };
+  function morphIn() {
+    document.documentElement.classList.remove("morph-in");
+    // Arrived from v3's plan morph: plan name + price are already where the plans page left
+    // them, so they stay put. The rest of the summary unfolds beneath them, the payment
+    // methods slide in from the right, and the backdrop fades up.
+    const fy = parseFloat(q.get("fy"));
+    const summary = document.querySelector(".summary");
+    const rest = [...summary.querySelectorAll(".summary__top > :not(.summary__plan):not(.benefits), .summary__top ~ *:not([hidden])")];
+    // Benefit rows + title arrived from the plan card already in place: keep them visible,
+    // and if the plans page's landing estimate was off by a few px, glide them the rest of the way.
+    // Each row is matched to where its ghost actually stopped (fy + i × 34; title at fy − 40),
+    // so a spacing difference can't make the lower rows jump.
+    const bItems = [...summary.querySelectorAll(".benefits__item")];
+    const bTitle = summary.querySelector(".benefits__title");
+    if (bItems.length && !Number.isNaN(fy)) {
+      const sr = stage.getBoundingClientRect();
+      const s = sr.width / stage.offsetWidth;
+      const topOf = (el) => (el.getBoundingClientRect().top - sr.top) / s;
+      [[bTitle, fy - 40], ...bItems.map((el, i) => [el, fy + i * 34])].forEach(([el, landed]) => {
+        const dy = landed - topOf(el);
+        if (Math.abs(dy) > 0.5) gsap.from(el, { y: dy, duration: 0.55, ease: "power3.out", clearProps: "transform" });
+      });
+    }
+    gsap.from(".benefits__chev", { opacity: 0, duration: 0.5, delay: 0.3, clearProps: "opacity" });
+    const divider = summary.querySelector(".summary__divider");
+    gsap.from(".pay-bg, .pay-bg-grad", { opacity: 0, scale: 1.04, duration: 1.4, ease: "power2.out" });
+    gsap.from(".pay-glow", { opacity: 0, duration: 1.2, ease: "power1.out" });
+    gsap.from(".pay-topbar, .safety", { opacity: 0, y: -8, duration: 0.6, ease: "power3.out", delay: 0.25, clearProps: "transform,opacity" });
+    if (divider) gsap.from(divider, { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: "expo.out", delay: 0.05, clearProps: "transform" });
+    gsap.from(rest.filter((el) => el !== divider), { opacity: 0, y: 14, duration: 0.6, ease: "power3.out", stagger: 0.07, delay: 0.12, clearProps: "transform,opacity" });
+    // .methods clips overflow, so slide the whole column (not the panels inside it) and fade the panels
+    gsap.from(".methods", { x: 220, duration: 1, ease: "expo.out", clearProps: "transform" });
+    gsap.from(".methods > *", { opacity: 0, duration: 0.6, ease: "power2.out", stagger: 0.07, clearProps: "opacity" });
+    if (hasOffer) gsap.from("#offerChip", { opacity: 0, scale: 0.94, y: 6, duration: 0.6, ease: "back.out(1.6)", delay: 0.4, clearProps: "all" });
+    benefitsReveal(BENEFITS_MS - 3000);
+  }
+
+  if (morph && mode === "embed" && window.parent !== window) {
+    // Stay in the first-paint state (name / price / benefits only) until the plans page says go
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || !e.data || e.data.type !== "pay-start") return;
+      morphIn();
+      setTimeout(() => window.parent.postMessage({ type: "pay-ready", bt: BENEFITS_MS - ENTRANCE_MS }, "*"), ENTRANCE_MS);
+    });
+    window.parent.postMessage({ type: "pay-loaded" }, "*");
+  } else if (morph) {
+    cleanUrl("t", "fy");
+    morphIn();
+  } else if (mode === "static") {
+    // Final state straight away (identical to the iframe it replaces); benefits fold on the same schedule
+    const bt = parseFloat(q.get("bt")) || 0;
+    cleanUrl("t", "fy", "bt");
+    document.documentElement.classList.remove("morph-in");
+    benefitsReveal(bt - 3000);
+  } else if (anim) {
+    document.documentElement.classList.remove("morph-in");
     gsap.from(".pay-bg", { opacity: 0, scale: 1.04, duration: 1.4, ease: "power2.out" });
     gsap.from("[data-anim]", { opacity: 0, y: 18, duration: 0.7, ease: "power3.out", stagger: 0.06, delay: 0.1, clearProps: "transform,opacity" });
     if (hasOffer) gsap.from("#offerChip", { opacity: 0, scale: 0.94, y: 6, duration: 0.6, ease: "back.out(1.6)", delay: 0.55, clearProps: "all" });
+    benefitsReveal(700);
+  } else {
+    document.documentElement.classList.remove("morph-in");
+    benefitsReveal(0);
   }
 })();
 

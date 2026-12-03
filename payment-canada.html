@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="payment.css" />
+<script>/* Arriving from the v3 plan morph: keep everything but the summary hidden from the very first paint (payment.js reveals it) */ if (/[?&]t=(morph|embed)(&|$)/.test(location.search)) document.documentElement.classList.add("morph-in");</script>
 </head>
 <body class="pay-usa pay-ca">
   <!-- Figma: Sony liv web V1 › canada (9314:21160 province, 9314:20733 card, 9314:20942 PayPal) -->
@@ -159,6 +160,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="plans-data.js"></script>
   <script src="payment.js"></script>
 </body>
 </html>
