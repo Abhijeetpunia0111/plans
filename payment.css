@@ -925,9 +925,9 @@ body.has-image .pay-bg-grad { display: none; }
 .benefits__icon--dim { filter: brightness(1.45); }
 .benefits__ic { height: 22px; }   /* rows are 22px tall, matching the plan card's feature rows */
 
-/* First paint when arriving from the v3 plan morph: only the plan name, price and
+/* First paint when arriving from the plan morph: only the plan name, price and
    benefit rows show; payment.js removes .morph-in and animates the rest in. */
-.morph-in .pay-bg, .morph-in .pay-bg-grad, .morph-in .pay-glow,
+.morph-in .pay-bg, .morph-in .pay-bg-grad, .morph-in .pay-bg-shade, .morph-in .pay-glow,
 .morph-in .pay-topbar, .morph-in .safety, .morph-in .methods,
 .morph-in .summary__divider, .morph-in .summary__paygroup, .morph-in .summary__notes,
 .morph-in .summary__top ~ *, .morph-in .benefits__chev { opacity: 0; }

@@ -684,3 +684,104 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .coupon-row__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .coupon-row__title { font-size: 16px; line-height: 24px; font-weight: 600; }
 .coupon-row__sub { font-size: 12px; line-height: 16px; color: #777; white-space: nowrap; }
+
+/* ---------- Fewer plans → bigger banner (v1 only) ----------
+   With 1–2 cards the right side is empty, so the hero artwork grows to fill
+   it: starts just right of the cards and runs down to the footer. */
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork {
+  width: auto;
+}
+/* The browser leaves the outermost pixel column of the zoomed slide unmasked
+   (a hard 1px line on the banner's left edge). The fade is fully transparent
+   there anyway, so cover that edge with a strip of page background. */
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork::after,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  background: var(--bg);
+}
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork { left: 400px; height: 660px; }
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork { left: 640px; height: 620px; }
+
+/* One mask fading all four edges (sides × top/bottom intersected) instead of
+   the two nested masks, which left hard edges once the banner grew. */
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork__fade-x,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork__fade-x {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.12) 16%, rgba(0,0,0,0.55) 34%, #000 55%, #000 80%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 10%, #000 22%, #000 46%, rgba(0,0,0,0.35) 72%, transparent 92%);
+          mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.12) 16%, rgba(0,0,0,0.55) 34%, #000 55%, #000 80%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 10%, #000 22%, #000 46%, rgba(0,0,0,0.35) 72%, transparent 92%);
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork__slides,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork__slides {
+  -webkit-mask-image: none;
+          mask-image: none;
+  overflow: hidden; /* the 1.1× zoomed slide must not poke past the mask (showed as a hard 1px edge) */
+}
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork__img,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork__img { object-position: 50% 30%; }
+
+/* ---------- Pay → checkout morph (checkout-morph.js) — every plans page ----------
+   Name + price ghosts land on the payment page's summary metrics (left 65 / top 91). */
+.is-morphing { pointer-events: none; }
+.morph { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.morph__shell { position: absolute; margin: 0; transform-origin: 50% 50%; }
+.morph__shell .plan__name,
+.morph__shell .price__now,
+.morph__shell .v4-row__name,
+.morph__shell.v4-plan .v4-opt.is-selected .v4-opt__now { visibility: hidden; }
+.morph__name,
+.morph__price {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+}
+.morph__name { font-weight: 600; }
+.morph__price { display: flex; align-items: center; gap: 1px; height: 44px; }
+.morph__amount { font-weight: 600; }
+.morph__per { font-weight: 400; line-height: 32px; }
+/* Feature rows flying into the payment page's Benefits list */
+.morph__feat { position: absolute; margin: 0; list-style: none; white-space: nowrap; }
+.morph__feat .feature__icon .lit { opacity: 1; }
+.morph__feat .feature__icon .base { opacity: 0; }
+.morph__feat .feature__text { color: #fff; }
+/* v4 rows stack icon over text; the flying copy lays them side by side like the Benefits list */
+.morph__feat.morph__feat--row { width: auto; flex-direction: row; align-items: center; column-gap: 8px; }
+.morph__feat .v4-feat__icon .lit { opacity: 1; }
+.morph__feat .v4-feat__icon .base { opacity: 0; }
+.morph__feat .v4-feat__text { color: #fff; }
+.morph__title {
+  position: absolute;
+  margin: 0;
+  font: 600 16px/24px "Inter", system-ui, sans-serif;
+  color: #fff;
+}
+.morph__warp { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* Payment page preloaded behind the morph; faded in when the plan settles */
+.morph-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: transparent;
+}
+.morph__shell .v4-note { display: none; }

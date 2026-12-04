@@ -211,12 +211,27 @@
     if (!selected) return;
     const p = planOf(selected), o = optOf(selected);
     const params = new URLSearchParams({
-      name: p.name, period: o.period, price: o.price, pay: payFor(o),
+      name: p.name, plan: p.id, period: o.period, price: o.price, pay: payFor(o),
       back: location.pathname.split("/").pop() + location.search,
     });
     if (coupon) {
       params.set("coupon", coupon.code);
       params.set("offer", `${Math.round(coupon.pct * 100)}% off on ${coupon.method}`);
+    }
+    // Same plan → payment morph as v1–v3 (checkout-morph.js)
+    if (anim && window.CheckoutMorph) {
+      const card = selected.closest(".v4-plan");
+      window.CheckoutMorph.run({
+        stage, card, frame: card.querySelector(".v4-row"),
+        nameEl: card.querySelector(".v4-row__name"),
+        nowEl: selected.querySelector(".v4-opt__now"),
+        feat: ".v4-feat", featText: ".v4-feat__text", column: true,
+        fall: ".v4-row__tag, .v4-opts",
+        price: o.price, period: o.period, country: COUNTRY,
+        chip: !!coupon && payFor(o) !== o.price,
+        page: CHECKOUT[COUNTRY], params,
+      });
+      return;
     }
     setTimeout(() => { location.href = `${CHECKOUT[COUNTRY]}?${params}`; }, anim ? 220 : 0);
   });

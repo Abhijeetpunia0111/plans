@@ -65,5 +65,21 @@
     { code: "BHIM10", method: "BHIM UPI", pct: 0.1, label: "10% Discount" }, // typed-in code
   ];
 
-  window.PLAN_DATA = { ICONS, PLANS, COUNTRIES, PRICES, COUPONS };
+  /* ---------- Plan selection ----------
+     Picked on the main page (index.html) and passed as ?plans=super,liv;
+     also remembered in localStorage. Default: Super Premium + LIV Premium. */
+  const ALL_PLANS = PLANS;
+  const DEFAULT_PLANS = ["super", "liv"];
+  const valid = (ids) => ids.filter((id) => ALL_PLANS.some((p) => p.id === id));
+  let picked = null;
+  const q = new URLSearchParams(location.search).get("plans");
+  if (q !== null) picked = valid(q.split(","));
+  if (!picked || !picked.length) {
+    try { picked = valid((localStorage.getItem("plan-selection") || "").split(",")); } catch (e) {}
+  }
+  if (!picked || !picked.length) picked = DEFAULT_PLANS;
+  try { localStorage.setItem("plan-selection", picked.join(",")); } catch (e) {}
+  const SHOWN = ALL_PLANS.filter((p) => picked.includes(p.id));
+
+  window.PLAN_DATA = { ICONS, PLANS: SHOWN, ALL_PLANS, COUNTRIES, PRICES, COUPONS };
 })();

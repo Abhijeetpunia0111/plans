@@ -89,7 +89,7 @@
   /* ---------- Benefits (under the To Pay / coupon block) ----------
      Open on arrival so the user sees what they're buying, folds away after 3s;
      the header toggles it any time after that. */
-  // ?t= how the page was opened from v3's plan morph:
+  // ?t= how the page was opened from the plan morph:
   //   embed  → preloaded in an iframe on the plans page; waits for "pay-start", then animates in
   //   morph  → fallback: opened directly, animates in straight away
   //   static → the real page replacing that iframe: paints already in the final state
@@ -97,7 +97,7 @@
   const morph = anim && (mode === "morph" || mode === "embed");
   let benefitsReveal = () => {};
   const PD = window.PLAN_DATA;
-  const planData = PD && (PD.PLANS.find((p) => p.id === q.get("plan")) || PD.PLANS.find((p) => p.name === name));
+  const planData = PD && ((PD.ALL_PLANS || PD.PLANS).find((p) => p.id === q.get("plan")) || (PD.ALL_PLANS || PD.PLANS).find((p) => p.name === name));
   const payGroup = document.querySelector(".summary__paygroup");
   if (planData && payGroup) {
     const icon = (k) => {
@@ -623,7 +623,7 @@
   };
   function morphIn() {
     document.documentElement.classList.remove("morph-in");
-    // Arrived from v3's plan morph: plan name + price are already where the plans page left
+    // Arrived from the plan morph: plan name + price are already where the plans page left
     // them, so they stay put. The rest of the summary unfolds beneath them, the payment
     // methods slide in from the right, and the backdrop fades up.
     const fy = parseFloat(q.get("fy"));
@@ -646,7 +646,7 @@
     }
     gsap.from(".benefits__chev", { opacity: 0, duration: 0.5, delay: 0.3, clearProps: "opacity" });
     const divider = summary.querySelector(".summary__divider");
-    gsap.from(".pay-bg, .pay-bg-grad", { opacity: 0, scale: 1.04, duration: 1.4, ease: "power2.out" });
+    gsap.from(".pay-bg, .pay-bg-grad, .pay-bg-shade", { opacity: 0, scale: 1.04, duration: 1.4, ease: "power2.out" });
     gsap.from(".pay-glow", { opacity: 0, duration: 1.2, ease: "power1.out" });
     gsap.from(".pay-topbar, .safety", { opacity: 0, y: -8, duration: 0.6, ease: "power3.out", delay: 0.25, clearProps: "transform,opacity" });
     if (divider) gsap.from(divider, { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, ease: "expo.out", delay: 0.05, clearProps: "transform" });

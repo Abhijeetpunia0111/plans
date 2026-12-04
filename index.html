@@ -104,6 +104,22 @@
   .country__opt[aria-selected="true"] { color: var(--text); }
   .country__tick { opacity: 0; flex: none; color: var(--text); }
   .country__opt[aria-selected="true"] .country__tick { opacity: 1; }
+
+  /* ---------- Plans multi-select ---------- */
+  .pickers { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .plans-pick .country__btn { min-width: 148px; }
+  .plans-pick .country__list { min-width: 200px; }
+  .plans-pick .country__opt { justify-content: flex-start; gap: 10px; }
+  .plans-pick__box {
+    flex: none; width: 16px; height: 16px; border-radius: 4px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line-strong); color: var(--bg);
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .plans-pick__box svg { opacity: 0; transition: opacity 150ms; }
+  .plans-pick .country__opt[aria-selected="true"] .plans-pick__box { background: var(--text); border-color: var(--text); }
+  .plans-pick .country__opt[aria-selected="true"] .plans-pick__box svg { opacity: 1; }
+  .plans-pick .country__opt[aria-disabled="true"] { cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -120,6 +136,24 @@
         <p class="lede">Each preview runs the real page. Open one to review it full screen.</p>
       </div>
 
+      <div class="pickers">
+      <!-- Plans: which plan cards every version shows (multi-select) -->
+      <div class="country plans-pick" id="plansPick">
+        <span class="country__hint">Plans</span>
+        <button type="button" class="country__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select plans">
+          <span class="country__label plans-pick__label">2 plans</span>
+          <svg class="country__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <ul class="country__list" role="listbox" aria-multiselectable="true" tabindex="-1" aria-label="Select plans">
+          <li class="country__opt" role="option" data-id="super"><span class="plans-pick__box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="plans-pick__name">Super Premium</span></li>
+          <li class="country__opt" role="option" data-id="liv"><span class="plans-pick__box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="plans-pick__name">LIV Premium</span></li>
+          <li class="country__opt" role="option" data-id="crunchy"><span class="plans-pick__box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="plans-pick__name">Crunchyroll Fan</span></li>
+          <li class="country__opt" role="option" data-id="mobile"><span class="plans-pick__box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="plans-pick__name">Mobile Only</span></li>
+        </ul>
+      </div>
+
       <!-- Country: sets plan prices + currency in every version -->
       <div class="country" id="country">
         <span class="country__hint">Prices for</span>
@@ -134,6 +168,7 @@
           <li class="country__opt" role="option" data-code="CA"><span>Canada<small>CAD</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
           <li class="country__opt" role="option" data-code="IN"><span>India<small>INR</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
         </ul>
+      </div>
       </div>
     </div>
 
@@ -178,6 +213,90 @@
   </main>
 
   <script>
+    /* Shared: builds ?country=..&plans=.. for every version link + preview */
+    const PICK = { country: "IN", plans: ["super", "liv"] };
+    function syncLinks(reloadPreviews) {
+      const q = `?country=${PICK.country.toLowerCase()}&plans=${PICK.plans.join(",")}`;
+      document.querySelectorAll(".version").forEach((a) => {
+        const page = a.getAttribute("href").split("?")[0];
+        const next = page + q;
+        a.setAttribute("href", next);
+        const frame = a.querySelector("iframe");
+        if (reloadPreviews || frame.getAttribute("src") !== next) frame.setAttribute("src", next);
+      });
+    }
+
+    /* Plans multi-select: which plan cards every version shows. Default Super Premium + LIV Premium. */
+    (() => {
+      const root = document.getElementById("plansPick");
+      const btn = root.querySelector(".country__btn");
+      const list = root.querySelector(".country__list");
+      const opts = [...list.querySelectorAll(".country__opt")];
+      const label = root.querySelector(".plans-pick__label");
+      const ORDER = opts.map((o) => o.dataset.id);
+      let chosen = ["super", "liv"];
+      try {
+        const saved = (localStorage.getItem("plan-selection") || "").split(",").filter((id) => ORDER.includes(id));
+        if (saved.length) chosen = saved;
+      } catch (e) {}
+      let active = -1;
+
+      function render() {
+        chosen = ORDER.filter((id) => chosen.includes(id));
+        opts.forEach((o) => {
+          const on = chosen.includes(o.dataset.id);
+          o.setAttribute("aria-selected", String(on));
+          o.setAttribute("aria-disabled", String(on && chosen.length === 1)); // keep at least one
+        });
+        label.textContent = chosen.length === 1
+          ? opts.find((o) => o.dataset.id === chosen[0]).querySelector(".plans-pick__name").textContent
+          : chosen.length === ORDER.length ? "All plans" : `${chosen.length} plans`;
+        PICK.plans = chosen.slice();
+        try { localStorage.setItem("plan-selection", chosen.join(",")); } catch (e) {}
+      }
+      function toggle(i) {
+        const id = opts[i].dataset.id;
+        if (chosen.includes(id)) { if (chosen.length === 1) return; chosen = chosen.filter((x) => x !== id); }
+        else chosen = [...chosen, id];
+
+        render();
+        syncLinks(false);
+      }
+      function setActive(i) {
+        active = (i + opts.length) % opts.length;
+        opts.forEach((o, n) => o.classList.toggle("is-active", n === active));
+      }
+      function open() {
+        root.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        setActive(0);
+        list.focus();
+      }
+      function close(focusBtn = true) {
+        root.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+        if (focusBtn) btn.focus();
+      }
+
+      btn.addEventListener("click", () => (root.classList.contains("is-open") ? close() : open()));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+      });
+      opts.forEach((o, i) => {
+        o.addEventListener("click", () => toggle(i));
+        o.addEventListener("mousemove", () => setActive(i));
+      });
+      list.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(active); }
+        else if (e.key === "Escape" || e.key === "Tab") { close(e.key === "Escape"); }
+      });
+      document.addEventListener("click", (e) => { if (!root.contains(e.target) && root.classList.contains("is-open")) close(false); });
+
+      render();
+    })();
+
     /* Country picker: remembers the choice and passes ?country= to every version + preview */
     (() => {
       const root = document.getElementById("country");
@@ -195,14 +314,8 @@
         label.textContent = NAMES[code];
         opts.forEach((o) => o.setAttribute("aria-selected", String(o.dataset.code === code)));
         try { localStorage.setItem("plan-country", code); } catch (e) {}
-        const q = `?country=${code.toLowerCase()}`;
-        document.querySelectorAll(".version").forEach((a) => {
-          const page = a.getAttribute("href").split("?")[0];
-          a.setAttribute("href", page + q);
-          const frame = a.querySelector("iframe");
-          const next = page + q;
-          if (reloadPreviews || frame.getAttribute("src") !== next) frame.setAttribute("src", next);
-        });
+        PICK.country = code;
+        syncLinks(reloadPreviews);
       }
 
       function setActive(i) {
