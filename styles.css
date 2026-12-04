@@ -687,50 +687,43 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- Fewer plans → bigger banner (v1 only) ----------
    With 1–2 cards the right side is empty, so the hero artwork grows to fill
-   it: starts just right of the cards and runs down to the footer. */
+   it: starts just right of the cards and runs down to the footer.
+
+   Edge fade: gradients of the page colour painted over the image (the page
+   is a flat colour), not CSS masks. The overlay deliberately extends 3px past
+   the box the image is clipped to: on the scaled stage that box edge falls
+   between pixels, and if image and fade share the same edge each only half
+   covers that pixel, so a 1px line of raw image showed through. */
 .stage[data-plans="1"]:not(.v2):not(.v3) .artwork,
-.stage[data-plans="2"]:not(.v2):not(.v3) .artwork {
-  width: auto;
-}
-/* The browser leaves the outermost pixel column of the zoomed slide unmasked
-   (a hard 1px line on the banner's left edge). The fade is fully transparent
-   there anyway, so cover that edge with a strip of page background. */
-.stage[data-plans="1"]:not(.v2):not(.v3) .artwork::after,
-.stage[data-plans="2"]:not(.v2):not(.v3) .artwork::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 6px;
-  background: var(--bg);
-}
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork { width: auto; overflow: visible; }
 .stage[data-plans="1"]:not(.v2):not(.v3) .artwork { left: 400px; height: 660px; }
 .stage[data-plans="2"]:not(.v2):not(.v3) .artwork { left: 640px; height: 620px; }
 
-/* One mask fading all four edges (sides × top/bottom intersected) instead of
-   the two nested masks, which left hard edges once the banner grew. */
 .stage[data-plans="1"]:not(.v2):not(.v3) .artwork__fade-x,
 .stage[data-plans="2"]:not(.v2):not(.v3) .artwork__fade-x {
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.12) 16%, rgba(0,0,0,0.55) 34%, #000 55%, #000 80%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 10%, #000 22%, #000 46%, rgba(0,0,0,0.35) 72%, transparent 92%);
-          mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.12) 16%, rgba(0,0,0,0.55) 34%, #000 55%, #000 80%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 10%, #000 22%, #000 46%, rgba(0,0,0,0.35) 72%, transparent 92%);
-  -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-composite: source-in;
-          mask-composite: intersect;
+  -webkit-mask-image: none;
+          mask-image: none;
+  overflow: hidden; /* clips the 1.1x zoomed slide to the box */
 }
 .stage[data-plans="1"]:not(.v2):not(.v3) .artwork__slides,
 .stage[data-plans="2"]:not(.v2):not(.v3) .artwork__slides {
   -webkit-mask-image: none;
           mask-image: none;
-  overflow: hidden; /* the 1.1× zoomed slide must not poke past the mask (showed as a hard 1px edge) */
 }
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork::after,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork::after {
+  content: "";
+  position: absolute;
+  inset: -3px -3px -3px -3px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,  var(--bg) 0%, var(--bg) 1%, rgba(10,10,10,0.88) 14%, rgba(10,10,10,0.45) 32%, rgba(10,10,10,0) 55%),
+    linear-gradient(270deg, var(--bg) 0%, rgba(10,10,10,0.6) 8%, rgba(10,10,10,0) 22%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg) 1%, rgba(10,10,10,0.5) 8%, rgba(10,10,10,0) 20%),
+    linear-gradient(0deg,   var(--bg) 0%, var(--bg) 6%, rgba(10,10,10,0.7) 24%, rgba(10,10,10,0) 52%);
+}
+.stage[data-plans="1"]:not(.v2):not(.v3) .artwork__progress,
+.stage[data-plans="2"]:not(.v2):not(.v3) .artwork__progress { z-index: 1; }
 .stage[data-plans="1"]:not(.v2):not(.v3) .artwork__img,
 .stage[data-plans="2"]:not(.v2):not(.v3) .artwork__img { object-position: 50% 30%; }
 
