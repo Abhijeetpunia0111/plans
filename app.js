@@ -89,7 +89,56 @@
 
   const plansEl = document.getElementById("plans");
   plansEl.innerHTML = PLANS.map(cardHTML).join("");
-  stage.dataset.plans = PLANS.length; // v1: fewer cards → bigger hero banner (styles.css)
+
+  /* ---------- Subscribed user: current plan ----------
+     v1 / V2: a "Current Plan" card at the start of the plans row (v1: pinned with position: sticky).
+     v3: plan details join the "Logged in account" line in a panel top right — markup from plans-data.js. */
+  const CURRENT = window.PLAN_DATA.CURRENT;
+  const isV3 = stage.classList.contains("v3");
+  if (CURRENT) {
+    const cp = CURRENT.plan;
+    const priceText = fmt(CURRENT.price(COUNTRY));
+    stage.classList.add("has-current");
+    if (isV3) {
+      const acct = stage.querySelector(".account__id");
+      acct.insertAdjacentHTML("afterend", CURRENT.accountHTML(priceText, acct.textContent));
+      acct.remove();
+    } else {
+      plansEl.classList.add("has-current");
+      plansEl.insertAdjacentHTML("afterbegin", `
+        <section class="plan-current" data-id="${cp.id}" aria-label="Your current plan: ${cp.name}">
+          <span class="plan-current__tab">Current Plan</span>
+          <div class="plan-current__card">
+            <div class="plan__body">
+              <div class="plan__head">
+                <span class="plan__name">${cp.name}</span>
+                <span class="plan__tag">${cp.tag}</span>
+              </div>
+              <ul class="plan__features">
+                ${cp.features.map(([k, t], i) => `
+                  <li class="feature">${iconHTML(k, i)}<span class="feature__text">${t}</span></li>`).join("")}
+              </ul>
+            </div>
+            <dl class="plan-current__foot">
+              <div><dt>Price</dt><dd>${priceText}<small>/ ${CURRENT.period}</small></dd></div>
+              <div><dt>Plan expires</dt><dd>${CURRENT.expires}</dd></div>
+            </dl>
+          </div>
+        </section>`);
+      // v1's row only scrolls when there's a current card: mouse wheel scrolls it sideways
+      plansEl.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || plansEl.scrollWidth <= plansEl.clientWidth) return;
+        e.preventDefault();
+        plansEl.scrollBy({ left: e.deltaY, behavior: "smooth" });
+      }, { passive: false });
+      plansEl.addEventListener("click", (e) => {
+        const card = e.target.closest(".plan");
+        if (card) card.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      });
+    }
+  }
+  // v1: fewer cards → bigger hero banner (styles.css). The current card counts as a card.
+  stage.dataset.plans = PLANS.length + (CURRENT && !isV3 ? 1 : 0);
   plansEl.setAttribute("aria-label", "Subscription plans and billing period");
   const cards = [...plansEl.querySelectorAll(".plan")];
   const opts = [...plansEl.querySelectorAll(".price")]; // every selectable price option, in order
@@ -588,7 +637,7 @@
     tl.from(".artwork, .v2-ambient", { opacity: 0, duration: 1.2 }, 0)
       .from("[data-anim='fade'].topbar", { opacity: 0, y: -10, duration: 0.6 }, 0.1)
       .from("[data-anim='rise']", { opacity: 0, y: 18, duration: 0.8, stagger: 0.08 }, 0.15)
-      .from(cards, { opacity: 0, y: 40, scale: 0.97, duration: 0.9, stagger: 0.08, clearProps: "transform,opacity" }, 0.3)
+      .from([...plansEl.querySelectorAll(".plan-current"), ...cards], { opacity: 0, y: 40, scale: 0.97, duration: 0.9, stagger: 0.08, clearProps: "transform,opacity" }, 0.3)
       .from(".bottombar, .paybar", { opacity: 0, y: 16, duration: 0.7 }, 0.6);
   }
 })();

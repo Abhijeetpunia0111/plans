@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="styles-v3.css" />
+<link rel="stylesheet" href="styles.css?v=15" />
+<link rel="stylesheet" href="styles-v3.css?v=2" />
 </head>
 <body>
   <div class="viewport">
@@ -82,18 +82,52 @@
   <script src="checkout-morph.js"></script>
   <script src="app.js"></script>
   <script>
-    /* v3: plans row scrolls sideways — mouse wheel scrolls it, and a picked card slides fully into view */
+    /* v3: plans row scrolls sideways — mouse wheel scrolls it, and a picked card slides fully into view.
+       End stop: when the row overflows, scrolling to the end rests with the first card tucked under
+       the poster arc and only its right edge showing (PEEK px past the 432px start line). */
     (() => {
       const row = document.getElementById("plans");
+      const PEEK = 24;
+      const BASE_PAD = 48; // styles-v3.css: .v3 .plans padding-right
+      let maxScroll = Infinity; // scrollLeft never goes past this
+
+      function fitEndStop() {
+        const cards = row.querySelectorAll(".plan");
+        row.style.paddingRight = "";
+        maxScroll = Infinity;
+        if (cards.length < 2) return;
+        const first = cards[0], last = cards[cards.length - 1];
+        const contentEnd = last.offsetLeft + last.offsetWidth;
+        if (contentEnd + BASE_PAD <= row.clientWidth) return; // everything fits: no scrolling
+        const stop = first.offsetWidth - PEEK;                 // scrollLeft at the end
+        const pad = stop + row.clientWidth - contentEnd;       // padding that lets the scroll reach `stop`
+        if (pad < 0) return; // too many cards to stop there without cutting the last one: normal end
+        row.style.paddingRight = `${pad}px`;
+        // Also cap it: card rings/glows can overflow the last card and add a few px of scroll range
+        maxScroll = stop;
+        if (row.scrollLeft > maxScroll) row.scrollLeft = maxScroll;
+      }
+
       row.addEventListener("wheel", (e) => {
         if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-        row.scrollBy({ left: e.deltaY, behavior: "smooth" });
         e.preventDefault();
+        const target = Math.max(0, Math.min(maxScroll, row.scrollLeft + e.deltaY));
+        row.scrollTo({ left: target, behavior: "smooth" });
       }, { passive: false });
+      // Trackpad / drag / scrollIntoView: hold the end stop
+      row.addEventListener("scroll", () => {
+        if (row.scrollLeft > maxScroll + 0.5) row.scrollLeft = maxScroll;
+      }, { passive: true });
       row.addEventListener("click", (e) => {
         const card = e.target.closest(".plan");
         if (card) card.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
       });
+
+      fitEndStop();
+      // Re-fit whenever the row's width changes (window resize widens the stage).
+      // border-box: our own padding change doesn't re-trigger it.
+      if ("ResizeObserver" in window) new ResizeObserver(fitEndStop).observe(row, { box: "border-box" });
+      else window.addEventListener("resize", fitEndStop);
     })();
   </script>
 </body>

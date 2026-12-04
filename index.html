@@ -30,12 +30,13 @@
   header span { color: var(--sub); font-size: 14px; }
   header .divider { width: 1px; height: 16px; background: var(--line-strong); }
 
-  .title-row { margin-top: 48px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  /* Title, then the pickers on their own row (three pickers no longer fit beside the title) */
+  .title-row { margin-top: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
   h1 { font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
   .lede { margin-top: 8px; max-width: 560px; color: var(--sub); font-size: 15px; line-height: 24px; }
 
   .grid { margin-top: 32px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .title-row { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 
   .version {
     display: block; text-decoration: none; color: inherit;
@@ -106,7 +107,11 @@
   .country__opt[aria-selected="true"] .country__tick { opacity: 1; }
 
   /* ---------- Plans multi-select ---------- */
-  .pickers { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .pickers {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px 32px;
+    width: 100%; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .pickers .country__hint { white-space: nowrap; }
   .plans-pick .country__btn { min-width: 148px; }
   .plans-pick .country__list { min-width: 200px; }
   .plans-pick .country__opt { justify-content: flex-start; gap: 10px; }
@@ -120,6 +125,15 @@
   .plans-pick .country__opt[aria-selected="true"] .plans-pick__box { background: var(--text); border-color: var(--text); }
   .plans-pick .country__opt[aria-selected="true"] .plans-pick__box svg { opacity: 1; }
   .plans-pick .country__opt[aria-disabled="true"] { cursor: not-allowed; }
+
+  /* ---------- User picker ---------- */
+  .user-pick .country__btn { min-width: 176px; }
+  .user-pick .country__list { min-width: 232px; }
+  .user-pick .country__opt span { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+  .user-pick .country__opt { height: 44px; }
+  .user-pick .country__opt small { margin-left: 0; font-family: "Inter", system-ui, sans-serif; }
+  .country__group { padding: 8px 12px 4px; font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+  .user-pick .country__opt[data-code="none"] { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -137,6 +151,25 @@
       </div>
 
       <div class="pickers">
+      <!-- User: new, or subscribed to a plan (shows a sticky "current plan" in every version) -->
+      <div class="country user-pick" id="userPick">
+        <span class="country__hint">User</span>
+        <button type="button" class="country__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="User">
+          <span class="country__label">New user</span>
+          <svg class="country__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <ul class="country__list" role="listbox" tabindex="-1" aria-label="User">
+          <li class="country__group" aria-hidden="true">Subscription</li>
+          <li class="country__opt" role="option" data-code="none"><span>New user<small>Not subscribed</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="super"><span>Super Premium<small>Subscribed</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="liv"><span>LIV Premium<small>Subscribed</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="crunchy"><span>Crunchyroll Fan<small>Subscribed</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li class="country__opt" role="option" data-code="mobile"><span>Mobile Only<small>Subscribed</small></span><svg class="country__tick" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.3l2.6 2.6L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+        </ul>
+      </div>
+
       <!-- Plans: which plan cards every version shows (multi-select) -->
       <div class="country plans-pick" id="plansPick">
         <span class="country__hint">Plans</span>
@@ -214,9 +247,9 @@
 
   <script>
     /* Shared: builds ?country=..&plans=.. for every version link + preview */
-    const PICK = { country: "IN", plans: ["super", "liv"] };
+    const PICK = { country: "IN", plans: ["super", "liv"], current: "none" };
     function syncLinks(reloadPreviews) {
-      const q = `?country=${PICK.country.toLowerCase()}&plans=${PICK.plans.join(",")}`;
+      const q = `?country=${PICK.country.toLowerCase()}&plans=${PICK.plans.join(",")}&current=${PICK.current}`;
       document.querySelectorAll(".version").forEach((a) => {
         const page = a.getAttribute("href").split("?")[0];
         const next = page + q;
@@ -297,27 +330,25 @@
       render();
     })();
 
-    /* Country picker: remembers the choice and passes ?country= to every version + preview */
-    (() => {
-      const root = document.getElementById("country");
+    /* Single-select picker (country, user): remembers the choice and feeds it into every version link */
+    function singlePicker({ id, store, names, fallback, labelOf, onPick }) {
+      const root = document.getElementById(id);
       const btn = root.querySelector(".country__btn");
       const list = root.querySelector(".country__list");
       const opts = [...list.querySelectorAll(".country__opt")];
       const label = root.querySelector(".country__label");
-      const NAMES = { US: "USA", CA: "Canada", IN: "India" };
-      let current = "IN";
-      try { if (NAMES[localStorage.getItem("plan-country")]) current = localStorage.getItem("plan-country"); } catch (e) {}
+      let current = fallback;
+      try { const v = localStorage.getItem(store); if (names[v]) current = v; } catch (e) {}
       let active = -1;
 
       function apply(code, reloadPreviews) {
         current = code;
-        label.textContent = NAMES[code];
+        label.textContent = labelOf ? labelOf(code) : names[code];
         opts.forEach((o) => o.setAttribute("aria-selected", String(o.dataset.code === code)));
-        try { localStorage.setItem("plan-country", code); } catch (e) {}
-        PICK.country = code;
-        syncLinks(reloadPreviews);
+        try { localStorage.setItem(store, code); } catch (e) {}
+        onPick(code);
+        if (reloadPreviews !== null) syncLinks(reloadPreviews); // null: initial setup, links synced once below
       }
-
       function setActive(i) {
         active = (i + opts.length) % opts.length;
         opts.forEach((o, n) => o.classList.toggle("is-active", n === active));
@@ -355,8 +386,22 @@
       });
       document.addEventListener("click", (e) => { if (!root.contains(e.target) && root.classList.contains("is-open")) close(false); });
 
-      apply(current, false);
-    })();
+      apply(current, null);
+    }
+
+    singlePicker({
+      id: "country", store: "plan-country", fallback: "IN",
+      names: { US: "USA", CA: "Canada", IN: "India" },
+      onPick: (c) => { PICK.country = c; },
+    });
+    const PLAN_NAMES = { super: "Super Premium", liv: "LIV Premium", crunchy: "Crunchyroll Fan", mobile: "Mobile Only" };
+    singlePicker({
+      id: "userPick", store: "plan-current", fallback: "none",
+      names: { none: "New user", ...PLAN_NAMES },
+      labelOf: (c) => (c === "none" ? "New user" : `Has ${PLAN_NAMES[c]}`),
+      onPick: (c) => { PICK.current = c; },
+    });
+    syncLinks(false);
   </script>
 </body>
 </html>

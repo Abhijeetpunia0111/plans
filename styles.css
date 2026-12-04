@@ -685,6 +685,202 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .coupon-row__title { font-size: 16px; line-height: 24px; font-weight: 600; }
 .coupon-row__sub { font-size: 12px; line-height: 16px; color: #777; white-space: nowrap; }
 
+/* ---------- Subscribed user: "Current Plan" card (v1, v3) ----------
+   First item of the plans row, pinned with position: sticky so the upgrade
+   cards scroll past underneath it. Not a .plan: it isn't selectable. */
+.plan-current {
+  --cp-w: 274.377px;
+  position: sticky;
+  left: 0;                          /* measured from inside the row's left padding = the row's start line */
+  z-index: 3;
+  flex: none;
+  width: var(--cp-w);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  margin-top: 26px;                 /* room for the tab */
+  cursor: default;
+}
+/* Fade the gap to its right, so cards sliding underneath don't meet it with a hard edge */
+.plan-current::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--cp-gap, 24px);
+  background: linear-gradient(90deg, #0a0a0a, rgba(10,10,10,0));
+  pointer-events: none;
+}
+.plan-current__tab {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #353535, #2a2a2a);
+  color: #f2f2f2;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.plan-current__card {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 10px;
+  border: 1.39px solid rgba(255,255,255,0.1);
+  /* background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.05), transparent 70%),
+    linear-gradient(180deg, #161616, #0f0f0f);  */
+  box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+  overflow: hidden;
+}
+/* Thin line in the plan's own colour along the top edge */
+.plan-current__card::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-border), transparent);
+  opacity: 0.9;
+}
+.plan-current                    { --accent-border: var(--purple-border); }
+.plan-current[data-id="liv"]     { --accent-border: #2f6fd0; }
+.plan-current[data-id="crunchy"] { --accent-border: #c0652e; }
+.plan-current[data-id="mobile"]  { --accent-border: #2e969c; }
+.plan-current .plan__tag { color: #8c8c8c; }
+.plan-current .feature__text { color: #e6e6e6; }
+.plan-current__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 22.247px 18px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0,0,0,0.25);
+}
+.plan-current__foot dt {
+  font-size: 11px;
+  line-height: 16px;
+  color: #8c8c8c;
+}
+.plan-current__foot dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+.plan-current__foot dd small { font-size: 12px; font-weight: 500; color: #c6c6c6; margin-left: 2px; }
+
+/* Muted: the current plan is context, not a choice — it sits back behind the upgrade cards */
+.plan-current__tab { background: #222; color: #9a9a9a; font-weight: 500; }
+.plan-current__card {
+  border-color: rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, #121212, #0e0e0e);
+  box-shadow: none;
+}
+.plan-current__card::before { opacity: 0.35; }
+.plan-current .plan__name { color: #a8a8a8; font-weight: 500; }
+.plan-current .plan__tag { color: #6a6a6a; }
+.plan-current .feature__text { color: #7f7f7f; }
+.plan-current .feature__icon { opacity: 0.5; }
+.plan-current__foot { border-top-color: rgba(255,255,255,0.04); background: transparent; }
+.plan-current__foot dt { color: #666; }
+.plan-current__foot dd { color: #9a9a9a; font-weight: 500; }
+.plan-current__foot dd small { color: #6f6f6f; }
+
+/* v1 with a current plan: the row spans the page and scrolls sideways */
+.stage:not(.v2):not(.v3) .plans.has-current {
+  left: 0;
+  right: 0;
+  top: 218px;                       /* cards still start at 244 (tab sits above) */
+  align-items: stretch;
+  padding: 0 48px 96px 93px;          /* room for the selected card's ground glow (blurred, ~90px) */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  /* a picked card scrolls clear of the pinned card (93 + card + gap) */
+  scroll-padding-left: calc(93px + 274.377px + 24px);
+  /* nothing shows left of the pinned card */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 92px, #000 93px);
+          mask-image: linear-gradient(90deg, transparent 0, transparent 92px, #000 93px);
+}
+.stage:not(.v2):not(.v3) .plans.has-current::-webkit-scrollbar { display: none; }
+.stage:not(.v2):not(.v3) .plans.has-current .plan { flex: none; margin-top: 26px; }
+
+/* ---------- Subscribed user: account panel (v3) ----------
+   Top right, replaces the bare "Logged in account" line: account, then
+   plan name + "Current Plan" chip + price, then the features in short form. */
+.acct-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;               /* sized by its widest line (the features): a fixed width let them overflow */
+  min-width: 300px;
+  padding: 12px 16px 13px;
+  /* Figma: radius 8, 20% grey gradient, background blur 4.63 (P3 value for wide-gamut screens) */
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(30,30,30,0.2) 0%, rgba(71,71,71,0.2) 100%);
+  background: linear-gradient(180deg, color(display-p3 0.1192 0.1192 0.1192 / 0.2) 0%, color(display-p3 0.2769 0.2769 0.2769 / 0.2) 100%);
+  -webkit-backdrop-filter: blur(4.634739875793457px);
+          backdrop-filter: blur(4.634739875793457px);
+  font-family: Inter, sans-serif;
+  white-space: nowrap;
+}
+.acct-card__id { margin-bottom: 2px; color: #f2f2f2; font-size: 14px; line-height: 20px; font-weight: 600; }
+.acct-card__plan { display: flex; align-items: center; gap: 8px; }
+.acct-card__name { color: #bdbdbd; font-size: 14px; line-height: 20px; font-weight: 500; }
+.acct-card__chip {
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.1);
+  color: #f2f2f2;
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 600;
+}
+.acct-card__price { margin-left: auto; padding-left: 16px; color: #9a9a9a; font-size: 12px; line-height: 16px; font-weight: 500; }
+.acct-card__price small { margin-left: 4px; color: #6f6f6f; font-size: 10px; font-weight: 400; }
+.acct-card__feats { display: flex; color: #737373; font-size: 9.5px; line-height: 14px; }
+.acct-card__feats span + span::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 8px;
+  margin: 0 6px;
+  background: rgba(255,255,255,0.18);
+  vertical-align: -1px;
+}
+
+/* V2: same "Current Plan" card as v1, first in the centred row (the row doesn't scroll,
+   so no pinning). Centred like the other cards rather than stretched to the tall row. */
+.v2 .plan-current {
+  --cp-w: var(--card-w);
+  position: relative;
+  left: auto;
+  align-self: center;
+  margin-top: 0;                    /* same height as the plan cards: tops line up, tab sits above */
+  margin-right: 30px;               /* + the row's 18px gap: sets the current plan apart from the choices */
+}
+.v2 .plan-current::after { display: none; }
+.v2 .plan-current__card { flex: none; background: linear-gradient(180deg, #151515, #101010); }
+
+/* v3: top right, where the "Logged in account" line sits for new users */
+.v3 .acct-card { right: 30px; top: 36px; }   /* Figma: 36 from top, 30 from right */
+
+
 /* ---------- Fewer plans → bigger banner (v1 only) ----------
    With 1–2 cards the right side is empty, so the hero artwork grows to fill
    it: starts just right of the cards and runs down to the footer.

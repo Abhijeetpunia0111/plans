@@ -96,6 +96,31 @@
 
   const list = $("planList");
   list.innerHTML = PLANS.map(planHTML).join("");
+
+  /* ---------- Subscribed user: current plan, first item of the list ----------
+     Tab with the plan name, its features in a row, and on the right the plan price
+     plus the credit left on the remaining days (counted towards the upgrade). */
+  const CURRENT = window.PLAN_DATA.CURRENT;
+  if (CURRENT) {
+    const cp = CURRENT.plan;
+    const money2 = (v) => CUR.sym + v.toFixed(2);
+    stage.classList.add("has-current");
+    list.insertAdjacentHTML("afterbegin", `
+      <section class="v4-current" data-id="${cp.id}" aria-label="Your current plan: ${cp.name}">
+        <div class="v4-current__inner">
+        <span class="v4-current__tab">Current plan: ${cp.name} · ${CURRENT.period}</span>
+        <div class="v4-current__box">
+          <ul class="v4-current__feats">
+            ${cp.features.map(([k, t]) => `<li class="v4-current__feat">${iconHTML(k)}<span>${t}</span></li>`).join("")}
+          </ul>
+          <div class="v4-current__price">
+            <p class="v4-current__plan">1 month <span aria-hidden="true">•</span> ${fmt(CURRENT.price(COUNTRY))}</p>
+            <p class="v4-current__credit">Remaining ${CURRENT.daysLeft} days = ${money2(CURRENT.credit(COUNTRY))}</p>
+          </div>
+        </div>
+        </div>
+      </section>`);
+  }
   const plans = [...list.querySelectorAll(".v4-plan")];
   const opts = [...list.querySelectorAll(".v4-opt")];
   const planOf = (el) => PLANS.find((p) => p.id === el.dataset.plan);
@@ -393,6 +418,6 @@
       .from(".v4-posters", { opacity: 0, duration: 1.2 }, 0)
       .from("[data-anim='fade']", { opacity: 0, duration: 0.6 }, 0.1)
       .from("[data-anim='rise']", { opacity: 0, y: 14, duration: 0.7, stagger: 0.08 }, 0.15)
-      .from(plans, { opacity: 0, y: 30, duration: 0.8, stagger: 0.08, clearProps: "transform,opacity" }, 0.3);
+      .from([...list.querySelectorAll(".v4-current"), ...plans], { opacity: 0, y: 30, duration: 0.8, stagger: 0.08, clearProps: "transform,opacity" }, 0.3);
   }
 })();

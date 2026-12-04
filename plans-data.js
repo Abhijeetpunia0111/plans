@@ -79,7 +79,50 @@
   }
   if (!picked || !picked.length) picked = DEFAULT_PLANS;
   try { localStorage.setItem("plan-selection", picked.join(",")); } catch (e) {}
-  const SHOWN = ALL_PLANS.filter((p) => picked.includes(p.id));
+  /* ---------- Subscribed user ----------
+     ?current=<plan id> (or "none"), also remembered in localStorage. A subscribed
+     user sees their current plan (v1 / V2: a card in the row; v3: in the account
+     panel top right; v4: first row of the list) and only the other plans as upgrade options. Billing period: the plan's monthly price; expiry ~3 weeks out. */
+  let currentId = new URLSearchParams(location.search).get("current");
+  if (currentId === null) { try { currentId = localStorage.getItem("plan-current"); } catch (e) {} }
+  const currentPlan = ALL_PLANS.find((p) => p.id === currentId) || null;
+  try { localStorage.setItem("plan-current", currentPlan ? currentPlan.id : "none"); } catch (e) {}
+  let CURRENT = null;
+  if (currentPlan) {
+    const DAYS_LEFT = 23;
+    const exp = new Date();
+    exp.setDate(exp.getDate() + DAYS_LEFT);
+    CURRENT = {
+      plan: currentPlan,
+      period: "Monthly",
+      daysLeft: DAYS_LEFT,
+      // Unused value of the current month, credited towards an upgrade (price × days left / 30)
+      credit: (country) => PRICES[country][currentPlan.id].Monthly * DAYS_LEFT / 30,
+      expires: exp.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }), // "27 Dec 2026"
+      // Price in the page's country: PRICES[country][id].Monthly
+      price: (country) => PRICES[country][currentPlan.id].Monthly,
+      // v3: account panel top right (styles.css: .acct-card) — the logged-in line, then
+      // plan name + "Current Plan" chip + monthly price, then the features in short form.
+      accountHTML: (priceText, accountLine) => `
+        <section class="acct-card" data-id="${currentPlan.id}" aria-label="Your account and current plan" data-anim="rise">
+          <p class="acct-card__id">${accountLine}</p>
+          <p class="acct-card__plan">
+            <span class="acct-card__name">${currentPlan.name}</span>
+            <span class="acct-card__chip">Current Plan</span>
+            <span class="acct-card__price">${priceText}<small>Monthly</small></span>
+          </p>
+          <p class="acct-card__feats">${currentPlan.features.map(([, t]) => `<span>${t.replace(/\s+devices?$/i, "")}</span>`).join("")}</p>
+        </section>`,
+    };
+  }
 
-  window.PLAN_DATA = { ICONS, PLANS: SHOWN, ALL_PLANS, COUNTRIES, PRICES, COUPONS };
+  let SHOWN = ALL_PLANS.filter((p) => picked.includes(p.id));
+  // You can't upgrade to the plan you already have. If that was the only plan picked,
+  // offer every other plan instead of an empty page.
+  if (CURRENT) {
+    const others = (list) => list.filter((p) => p.id !== CURRENT.plan.id);
+    SHOWN = others(SHOWN).length ? others(SHOWN) : others(ALL_PLANS);
+  }
+
+  window.PLAN_DATA = { ICONS, PLANS: SHOWN, ALL_PLANS, COUNTRIES, PRICES, COUPONS, CURRENT };
 })();
