@@ -875,7 +875,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin-right: 30px;               /* + the row's 18px gap: sets the current plan apart from the choices */
 }
 .v2 .plan-current::after { display: none; }
-.v2 .plan-current__card { flex: none; background: linear-gradient(180deg, #151515, #101010); }
+.v2 .plan-current__card { flex: none; background: linear-gradient(180deg, rgba(21,21,21,0.95), rgba(16,16,16,0.95)); }  /* 95%, like the V2 plan cards */
+.v2 .plan-current__tab { background: rgba(34,34,34,0.95); }
 
 /* v3: top right, where the "Logged in account" line sits for new users */
 .v3 .acct-card { right: 30px; top: 36px; }   /* Figma: 36 from top, 30 from right */

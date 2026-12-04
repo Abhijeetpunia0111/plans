@@ -166,10 +166,10 @@
 .v2 .price__amount { display: inline-flex; align-items: baseline; gap: 6px; }
 .v2 .price__strike { margin-left: 0; font-size: 11.5px; }
 
-/* Cards fully opaque over the poster background (base colours at 100% instead of 60%) */
+/* Cards nearly opaque over the poster background (base colours at 95%: a hint of the posters shows through) */
 .v2 .plan__card {
   border-color: #4d4d4d;       /* unselected border: up from #333 for more contrast on the dark posters */
-  background: linear-gradient(180deg, #1e1e1e, #252525);
+  background: linear-gradient(180deg, rgba(30,30,30,0.95), rgba(37,37,37,0.95));
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
