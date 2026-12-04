@@ -747,7 +747,9 @@ body.has-image .pay-bg-grad { display: none; }
   transform-origin: top center;
   outline: none;
 }
-.dd.is-up { top: auto; bottom: calc(100% - 48px + 8px); transform-origin: bottom center; }
+/* Opening upward: 8px above the host's top edge = the field's top. (The host also holds the
+   tax note under the field, so measuring from its bottom put the list over the field.) */
+.dd.is-up { top: auto; bottom: calc(100% + 8px); transform-origin: bottom center; }
 .dd__scroll {
   max-height: 268px;
   overflow-y: auto;

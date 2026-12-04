@@ -44,6 +44,7 @@
     background: var(--surface);
     transition: border-color 200ms var(--ease), background-color 200ms var(--ease), transform 150ms var(--ease);
   }
+  .version[hidden] { display: none; }
   .version:hover { border-color: var(--line-strong); background: var(--surface-2); }
   .version:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .version:active { transform: scale(0.99); }
@@ -146,7 +147,7 @@
 
     <div class="title-row">
       <div>
-        <h1>Four versions of the plan page</h1>
+        <h1>Two versions of the plan page</h1>
         <p class="lede">Each preview runs the real page. Open one to review it full screen.</p>
       </div>
 
@@ -224,7 +225,8 @@
         </div>
       </a>
 
-      <a class="version" href="v3.html">
+      <!-- Hidden for now (remove "hidden" to show it again) -->
+      <a class="version" href="v3.html" hidden>
         <div class="preview"><iframe src="v3.html" title="Version 3 preview" loading="lazy" tabindex="-1"></iframe></div>
         <div class="meta">
           <div class="meta__top"><span class="slate"><b>V3</b> · v3.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
@@ -233,7 +235,8 @@
         </div>
       </a>
 
-      <a class="version" href="v4.html">
+      <!-- Hidden for now (remove "hidden" to show it again) -->
+      <a class="version" href="v4.html" hidden>
         <div class="preview"><iframe src="v4.html" title="Version 4 preview" loading="lazy" tabindex="-1"></iframe></div>
         <div class="meta">
           <div class="meta__top"><span class="slate"><b>V4</b> · v4.html</span><span class="open">Open <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 8l4-4M4.5 4H8v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
